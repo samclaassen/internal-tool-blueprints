@@ -1,0 +1,24 @@
+{
+ "file": "final.mp4",
+ "short": true,
+ "title": "Can Claude replace Kissflow? Watch the approval workflow it built from one spec #shorts",
+ "description": "Free spec: https://personalsoftwarefactory.com/blueprints/approval-workflow?utm_source=youtube&utm_medium=short&utm_campaign=approval-workflow\n\nClaude built an approval workflow, a Kissflow alternative, from one written spec: all 20 acceptance checks passed in a real browser, along with 38 automated tests. Before you submit, the form shows who has to approve, and an admin sets the routing rules; production sign-in, a live Slack workspace, email delivery and hosting were not tested.\n\nKissflow doesn't publish prices (quote or consultation, per kissflow.com/pricing). Kissflow pricing and alternatives: https://personalsoftwarefactory.com/alternatives/kissflow\nFull build-test video: https://youtu.be/dGUBA36TJ9g\n\nMade with AI: Sam's on-camera intro and outro are an AI avatar of him, and the narration is his AI voice clone (HeyGen). The product footage is from the real test build.\n\nMusic: \"Chill Wave\" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/\n\n#shorts #claude #kissflow",
+ "tags": [
+  "Kissflow alternative",
+  "Kissflow",
+  "Kissflow pricing",
+  "build a Kissflow alternative",
+  "approval workflow",
+  "purchase approvals",
+  "spend approvals",
+  "Claude",
+  "AI app builder",
+  "spec-driven development",
+  "internal tools",
+  "build vs buy SaaS",
+  "personal software factory",
+  "shorts"
+ ],
+ "categoryId": "28",
+ "publishAt": "2026-12-01T21:00:00Z"
+}

@@ -1,0 +1,82 @@
+{
+ "out": "kissflow-short.mp4",
+ "kicker": "Build test \u00b7 Kissflow alternative",
+ "title": "Can Claude replace Kissflow?",
+ "badge_image": "sam-photo.jpg",
+ "music": "music.mp3",
+ "music_volume": 0.08,
+ "words": "stts/words.json",
+ "highlight": [
+  "Kissflow?",
+  "twelve",
+  "thousand",
+  "executive.",
+  "Finance,",
+  "twenty",
+  "weren't"
+ ],
+ "segments": [
+  {
+   "type": "avatar",
+   "video": "hook.mp4",
+   "text": "Can Claude replace Kissflow? Here's the approval workflow it built from one written spec."
+  },
+  {
+   "type": "product",
+   "scene": "form",
+   "audio": "stts/form.mp3",
+   "source": "form_src.mp4",
+   "from": 0.0,
+   "crop": [
+    0,
+    0,
+    640,
+    360
+   ]
+  },
+  {
+   "type": "product",
+   "scene": "chain",
+   "audio": "stts/chain.mp3",
+   "source": "detail_src.mp4",
+   "from": 0.0,
+   "crop": [
+    1030,
+    230,
+    410,
+    360
+   ]
+  },
+  {
+   "type": "product",
+   "scene": "rules",
+   "audio": "stts/rules.mp3",
+   "source": "rules_src.mp4",
+   "from": 0.0,
+   "crop": [
+    600,
+    285,
+    645,
+    360
+   ]
+  },
+  {
+   "type": "product",
+   "scene": "untested",
+   "audio": "stts/untested.mp3",
+   "source": "untested_src.mp4",
+   "from": 0.0,
+   "crop": [
+    0,
+    0,
+    1080,
+    760
+   ]
+  },
+  {
+   "type": "avatar",
+   "video": "outro.mp4",
+   "text": "The full spec is free at personal software factory dot com."
+  }
+ ]
+}

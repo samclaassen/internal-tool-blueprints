@@ -1,0 +1,24 @@
+{
+ "scenes": [
+  {
+   "id": "form",
+   "text": "Lee needs twelve thousand dollars of Figma seats. Before he submits, the form shows who has to approve: his manager, IT, Finance, then an executive.",
+   "cues": []
+  },
+  {
+   "id": "chain",
+   "text": "His manager and IT have already approved. Now it's waiting on Ana in Finance, who can approve, send it back, or reject it.",
+   "cues": []
+  },
+  {
+   "id": "rules",
+   "text": "An admin sets the rules. Software goes to IT. A thousand dollars or more adds Finance, and ten thousand or more adds an executive.",
+   "cues": []
+  },
+  {
+   "id": "untested",
+   "text": "All twenty checks passed. But real sign-in, a live Slack workspace, email and hosting weren't tested.",
+   "cues": []
+  }
+ ]
+}
