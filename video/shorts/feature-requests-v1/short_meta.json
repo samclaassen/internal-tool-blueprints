@@ -1,0 +1,25 @@
+{
+ "file": "final.mp4",
+ "short": true,
+ "title": "Claude built a Canny alternative, and my spec forgot what clicking Planned twice does #shorts",
+ "description": "Free spec: https://personalsoftwarefactory.com/blueprints/feature-requests?utm_source=youtube&utm_medium=short&utm_campaign=feature-requests\n\nClaude built a feature request board, a Canny alternative where customers post ideas and vote, duplicates merge without double counting and every voter is emailed when an idea moves, from one written spec: all 17 acceptance checks passed in a real browser, along with 129 automated tests. The test build exposed 56 gaps in the spec, including what happens when someone picks the status an idea already has (it would have emailed every voter again; now it's refused and nothing is sent), and every one is fixed; production sign-in for the team, real email sending and hosting were not tested.\n\nCanny is free for 25 tracked users and 5 managers; Pro starts at $79 a month billed yearly for 100 tracked users and rises with the number of tracked users (canny.io/pricing, checked December 2026). Canny pricing and alternatives: https://personalsoftwarefactory.com/alternatives/canny\n\nMade with AI: Sam's on-camera intro and outro are an AI avatar of him, and the narration is his AI voice clone (HeyGen). The product footage is from the real test build.\n\nMusic: \"Chill Wave\" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/\n\n#shorts #claude #canny",
+ "tags": [
+  "Canny alternative",
+  "Canny",
+  "Canny pricing",
+  "build a Canny alternative",
+  "feature request board",
+  "feature requests",
+  "customer feedback",
+  "product roadmap",
+  "Claude",
+  "AI app builder",
+  "spec-driven development",
+  "internal tools",
+  "build vs buy SaaS",
+  "personal software factory",
+  "shorts"
+ ],
+ "categoryId": "28",
+ "publishAt": "2026-12-02T21:00:00Z"
+}

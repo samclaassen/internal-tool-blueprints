@@ -1,0 +1,8 @@
+{
+ "scenes": [
+  {"id": "board", "text": "So can Claude replace Canny? It built this feature request board from one written spec, and the spec is free.", "cues": []},
+  {"id": "gap", "text": "Every status change emails every voter. Moving one idea to In progress sent twenty-two emails. But my spec never said what happens if you pick the status it already has. Claude had to guess.", "cues": []},
+  {"id": "fix", "text": "Now that's refused: this idea is already Planned. Nothing is sent.", "cues": []},
+  {"id": "untested", "text": "All seventeen checks passed, and all fifty-six gaps are fixed. Real email sending was never tested, so check that first.", "cues": []}
+ ]
+}

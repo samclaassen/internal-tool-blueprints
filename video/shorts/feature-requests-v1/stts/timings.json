@@ -1,0 +1,26 @@
+[
+ {
+  "id": "board",
+  "file": "board.mp3",
+  "seconds": 6.269,
+  "model": "heygen-voice-1-turbo"
+ },
+ {
+  "id": "gap",
+  "file": "gap.mp3",
+  "seconds": 10.736,
+  "model": "heygen-voice-1-turbo"
+ },
+ {
+  "id": "fix",
+  "file": "fix.mp3",
+  "seconds": 4.232,
+  "model": "heygen-voice-1-turbo"
+ },
+ {
+  "id": "untested",
+  "file": "untested.mp3",
+  "seconds": 6.922,
+  "model": "heygen-voice-1-turbo"
+ }
+]
