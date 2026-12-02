@@ -55,7 +55,7 @@ metadata:
 | `simple-crm` | Simple CRM | HubSpot | 1–15 people | Build-tested |
 | `bug-tracker` | Bug Tracker | Jira | 5–30 people | Build-tested |
 | `feedback-inbox` | Customer Feedback Inbox | Productboard | 3–50 people | Build-tested |
-| `feature-requests` | Feature Requests | Canny | 2–50 people | Spec |
+| `feature-requests` | Feature Requests | Canny | 2–50 people | Build-tested |
 | `help-desk` | Help Desk | Zendesk | 2–25 people | Build-tested |
 | `nps-surveys` | NPS Surveys | Delighted | 2–100 people | Spec |
 | `status-page` | Status Page | Statuspage | 2–50 people | Build-tested |
