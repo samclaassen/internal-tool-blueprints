@@ -3,7 +3,7 @@
 Free, build-tested specs for the internal tools a small team can build with an AI app builder (Claude, ChatGPT, Cursor, Claude Code, Lovable, Replit or Type) instead of paying per seat for SaaS: a CRM instead of HubSpot, an approval workflow instead of Kissflow, a help desk instead of Zendesk, and more.
 
 - **37 blueprints**, each one Markdown file you can paste into an AI builder.
-- **28 build-tested**: an AI builder followed the phase prompts and every acceptance check was run in a real browser. 701 acceptance checks passed in the final runs, the builds include 2,814 automated tests, and the builds exposed **996 gaps in the specs**, all fixed here.
+- **29 build-tested**: an AI builder followed the phase prompts and every acceptance check was run in a real browser. 718 acceptance checks passed in the final runs, the builds include 2,943 automated tests, and the builds exposed **1052 gaps in the specs**, all fixed here.
 - Every price and feature claim about the paid product was checked on the vendor's own pages, with the month checked.
 
 Mirrored from **[Personal Software Factory](https://personalsoftwarefactory.com)** (personalsoftwarefactory.com), where each blueprint also has a labelled drawing and build-or-buy notes, many have a live demo, and tested ones show their build-test results and what was not tested.
@@ -69,7 +69,7 @@ The same AI builder (Claude, working in Type) wrote each test build and its test
 | **Help Desk**: Support requests land in a shared inbox and nobody knows who is answering what. | Zendesk | Support | 2–25 people | Build-tested 2026-10-15, 24/24 acceptance checks passed | [help-desk.md](blueprints/help-desk.md) | [page](https://personalsoftwarefactory.com/blueprints/help-desk) |
 | **Status Page**: When something breaks, half our support queue is people asking if it's down. | Statuspage | Support | 2–50 people | Build-tested 2026-11-03, 18/18 acceptance checks passed | [status-page.md](blueprints/status-page.md) | [page](https://personalsoftwarefactory.com/blueprints/status-page) |
 | **NPS Surveys**: We send an NPS survey once a year from a form tool, and nobody reads the comments. | Delighted | Support | 2–100 people | Full spec; build test pending | [nps-surveys.md](blueprints/nps-surveys.md) | [page](https://personalsoftwarefactory.com/blueprints/nps-surveys) |
-| **Feature Requests**: Feature requests arrive in emails, calls and chats, and we can't say what customers want most. | Canny | Support | 2–50 people | Full spec; build test pending | [feature-requests.md](blueprints/feature-requests.md) | [page](https://personalsoftwarefactory.com/blueprints/feature-requests) |
+| **Feature Requests**: Feature requests arrive in emails, calls and chats, and we can't say what customers want most. | Canny | Support | 2–50 people | Build-tested 2026-12-02, 17/17 acceptance checks passed | [feature-requests.md](blueprints/feature-requests.md) | [page](https://personalsoftwarefactory.com/blueprints/feature-requests) |
 | **Bug Tracker**: Bugs get reported in five places, and nobody knows which ones are fixed. | Jira | Support | 5–30 people | Build-tested 2026-10-17, 31/31 acceptance checks passed | [bug-tracker.md](blueprints/bug-tracker.md) | [page](https://personalsoftwarefactory.com/blueprints/bug-tracker) |
 
 The full catalog, with live demos and test results, is at https://personalsoftwarefactory.com/blueprints.
@@ -105,6 +105,7 @@ The full catalog, with live demos and test results, is at https://personalsoftwa
 - [Field report: building an Asset Panda replacement with AI, 21 checks and 82 spec gaps](https://personalsoftwarefactory.com/blueprints/equipment-tracker#field-report)
 - [Field report: building a Geekbot replacement with AI, 32 checks and 73 spec gaps](https://personalsoftwarefactory.com/blueprints/async-standups#field-report)
 - [Field report: building a Float replacement with AI, 33 checks and 89 spec gaps](https://personalsoftwarefactory.com/blueprints/capacity-planner#field-report)
+- [Field report: building a Canny replacement with AI, 17 checks and 56 spec gaps](https://personalsoftwarefactory.com/blueprints/feature-requests#field-report)
 
 Short videos of the build tests, with what passed and what broke, are on YouTube at [@personalsoftwarefactory](https://www.youtube.com/@personalsoftwarefactory).
 
