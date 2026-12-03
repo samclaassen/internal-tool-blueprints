@@ -1,11 +1,11 @@
 ---
 name: inspections
-description: "Build a self-hosted Inspections, a lightweight SafetyCulture alternative for ops teams of 5 to 200 people, from a complete blueprint (build test pending) with data model, business rules, seed data, phased build prompts and acceptance checks. Use when someone wants to build their own Inspections, replace SafetyCulture with an internal tool, or says: 'The audit says the fire exit was blocked again, and nobody fixed it after last month's audit either.'"
+description: "Build a self-hosted Inspections, a lightweight SafetyCulture alternative for ops teams of 5 to 200 people, from a build-tested blueprint (14/14 acceptance checks passed) with data model, business rules, seed data, phased build prompts and acceptance checks. Use when someone wants to build their own Inspections, replace SafetyCulture with an internal tool, or says: 'The audit says the fire exit was blocked again, and nobody fixed it after last month's audit either.'"
 license: MIT
 metadata:
   author: Personal Software Factory
   source: https://personalsoftwarefactory.com/blueprints/inspections
-  status: "Full spec; build test pending"
+  status: "Build-tested 2026-12-03, 14/14 acceptance checks passed"
 ---
 
 # Inspections
@@ -14,7 +14,7 @@ metadata:
 
 A complete, build-ready blueprint for an internal inspections that a ops team of 5 to 200 people can run instead of paying per seat for SafetyCulture (now Mitti), paper checklists on clipboards, audit spreadsheets. The full spec is in [references/spec.md](references/spec.md): the problem, what the paid product actually does (checked on the vendor's own pages), what v1 keeps and leaves out, roles, data model, business rules, screens, edge cases, seed data, a four-phase build plan with acceptance checks, and build notes.
 
-This is a full spec that has not yet been build-tested end to end. Expect a few ambiguities; record each one as a spec gap (step 5).
+This spec was build-tested: an AI builder followed the phase prompts and every acceptance check was run in a real browser (Build-tested 2026-12-03, 14/14 acceptance checks passed). Gaps the test exposed are already fixed in the spec. Read section 15 for what was not tested (typically production sign-in, real email delivery and hosting).
 
 ## When to use
 

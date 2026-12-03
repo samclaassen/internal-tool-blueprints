@@ -36,7 +36,7 @@ metadata:
 | `capacity-planner` | Capacity Planner | Float | 5–40 people | Build-tested |
 | `client-onboarding-tracker` | Client Onboarding Tracker | Rocketlane | 2–25 people | Build-tested |
 | `equipment-tracker` | Equipment Tracker | Asset Panda | 10–200 people | Build-tested |
-| `inspections` | Inspections | SafetyCulture | 5–200 people | Spec |
+| `inspections` | Inspections | SafetyCulture | 5–200 people | Build-tested |
 | `knowledge-base` | Internal Knowledge Base | Guru | 5–80 people | Build-tested |
 | `inventory-tracker` | Inventory Tracker | Sortly | 5–50 people | Build-tested |
 | `maintenance-requests` | Maintenance Requests | MaintainX | 5–200 people | Spec |
