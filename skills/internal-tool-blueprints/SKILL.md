@@ -42,7 +42,7 @@ metadata:
 | `maintenance-requests` | Maintenance Requests | MaintainX | 5–200 people | Spec |
 | `project-status-board` | Project Status Board | Monday.com | 5–50 people | Build-tested |
 | `room-booking` | Room Booking | Skedda | 10–200 people | Spec |
-| `training-manual` | Training Manual | Trainual | 5–200 people | Spec |
+| `training-manual` | Training Manual | Trainual | 5–200 people | Build-tested |
 | `visitor-sign-in` | Visitor Sign-In | Envoy | 10–200 people | Spec |
 | `employee-onboarding` | Employee Onboarding | BambooHR | 5–150 people | Build-tested |
 | `hiring-pipeline` | Hiring Pipeline | Greenhouse | 5–75 people | Build-tested |
