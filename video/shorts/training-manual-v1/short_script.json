@@ -1,0 +1,8 @@
+{
+ "scenes": [
+  {"id": "list", "text": "So can Claude replace Trainual? It built this training manual from one written spec, and the spec is free.", "cues": []},
+  {"id": "gap", "text": "Staff sign policies by typing their name. But my spec never said what happens when someone edits a policy after people signed it. Their signature could have pointed at text they never saw.", "cues": []},
+  {"id": "fix", "text": "Now edits wait for a new version, every signature keeps the exact text signed, and Ben has to sign version three.", "cues": []},
+  {"id": "untested", "text": "All fifteen checks passed, and all sixty-six gaps are fixed. Real email and hosting were never tested, so check those first.", "cues": []}
+ ]
+}

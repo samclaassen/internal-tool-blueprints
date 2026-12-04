@@ -1,0 +1,18 @@
+{
+ "out": "trainual-short.mp4",
+ "kicker": "Build test · Trainual alternative",
+ "title": "Trainual alternative: what my spec forgot",
+ "badge_image": "sam-photo.jpg",
+ "music": "music.mp3",
+ "music_volume": 0.08,
+ "words": "stts/words.json",
+ "highlight": ["free.", "sign", "edits", "never", "signed", "exact", "three.", "fifteen", "sixty-six"],
+ "segments": [
+  {"type": "avatar", "video": "hook.mp4", "text": "My spec never said whether fixing a policy changes what staff already signed."},
+  {"type": "product", "scene": "list", "audio": "stts/list.mp3", "source": "list_src.mp4", "from": 0.0, "crop": [300, 160, 600, 390]},
+  {"type": "product", "scene": "gap", "audio": "stts/gap.mp3", "source": "gap_src.mp4", "from": 0.0, "crop": [306, 752, 600, 290]},
+  {"type": "product", "scene": "fix", "audio": "stts/fix.mp3", "source": "fix_src.mp4", "from": 0.0, "crop": [300, 40, 560, 320]},
+  {"type": "product", "scene": "untested", "audio": "stts/untested.mp3", "source": "untested_src.mp4", "from": 0.0, "crop": [70, 250, 1120, 600]},
+  {"type": "avatar", "video": "outro.mp4", "text": "The full spec is free at personal software factory dot com."}
+ ]
+}

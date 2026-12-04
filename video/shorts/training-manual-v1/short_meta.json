@@ -1,0 +1,25 @@
+{
+ "file": "final.mp4",
+ "short": true,
+ "title": "Claude built a Trainual alternative, and my spec forgot what staff already signed #shorts",
+ "description": "Free spec: https://personalsoftwarefactory.com/blueprints/training-manual?utm_source=youtube&utm_medium=short&utm_campaign=training-manual\n\nClaude built a training manual, a Trainual alternative with step-by-step subjects, role-based assignments with due dates, quizzes with a pass mark and policies staff sign by typing their name, from one written spec: all 15 acceptance checks passed in a real browser, along with 75 automated tests. The test build exposed 66 gaps in the spec, including what happens when someone edits a policy people already signed (now edits wait for the next version and every signature keeps the exact text signed), and every one is fixed; production sign-in, real email delivery, a real scheduler and hosting were not tested.\n\nTrainual publishes no prices: every plan is sold through a demo, with a one-time $1,000 implementation fee (trainual.com/pricing, checked October 2026). Trainual pricing and alternatives: https://personalsoftwarefactory.com/alternatives/trainual\n\nMade with AI: Sam's on-camera intro and outro are an AI avatar of him, and the narration is his AI voice clone (HeyGen). The product footage is from the real test build.\n\nMusic: \"Chill Wave\" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/\n\n#shorts #claude #trainual",
+ "tags": [
+  "Trainual alternative",
+  "Trainual",
+  "Trainual pricing",
+  "build a Trainual alternative",
+  "training manual",
+  "employee training software",
+  "SOP software",
+  "policy sign-off",
+  "Claude",
+  "AI app builder",
+  "spec-driven development",
+  "internal tools",
+  "build vs buy SaaS",
+  "personal software factory",
+  "shorts"
+ ],
+ "categoryId": "28",
+ "publishAt": "2026-12-04T21:00:00Z"
+}
