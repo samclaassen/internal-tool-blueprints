@@ -5,6 +5,26 @@ import os, re, shutil, sys
 repo = sys.argv[1]
 demo_slugs = set(sys.argv[2].split(",")) if len(sys.argv) > 2 else set()
 SITE = "https://personalsoftwarefactory.com"
+
+
+def section_no(spec, title):
+    """The number of the spec's "## N. <title>" section; specs differ (sections were added over time)."""
+    m = re.search(r"^## (\d+)\. " + re.escape(title), spec, re.M)
+    return m.group(1) if m else None
+
+
+def section_of(spec, heading):
+    """The number of the "## N." section that contains a lower-level heading."""
+    i = spec.find(heading)
+    if i < 0:
+        return None
+    secs = re.findall(r"^## (\d+)\. ", spec[:i], re.M)
+    return secs[-1] if secs else None
+
+
+def ref(no, name):
+    """"section N" when the spec has the section, otherwise its name, so a skill never points at a wrong number."""
+    return f"section {no}" if no else f"the {name} section"
 readme = open(os.path.join(repo, "README.md")).read()
 
 rows = {}
@@ -25,6 +45,10 @@ for slug, r in sorted(rows.items(), key=lambda kv: (kv[1]["team"], kv[1]["title"
     hdr = re.search(r"Replaces: (.+)", spec)
     replaces_full = hdr.group(1).strip() if hdr else r["replaces"]
     phases = re.findall(r"^### (Phase \d+: .+)$", spec, re.M)
+    seed_ref = ref(section_no(spec, "Seed data"), "Seed data")
+    plan_ref = ref(section_no(spec, "Build plan"), "Build plan")
+    notes_ref = ref(section_no(spec, "Build notes"), "Build notes")
+    leaves_ref = ref(section_of(spec, "### What this blueprint deliberately leaves out"), "What the real product does")
     tested = r["status"].startswith("Build-tested")
     name = slug
     page = f"{SITE}/blueprints/{slug}"
@@ -41,10 +65,10 @@ for slug, r in sorted(rows.items(), key=lambda kv: (kv[1]["team"], kv[1]["title"
     desc = desc.replace('"', "'")
     if len(desc) > 1000:
         desc = desc[:997] + "..."
-    phase_list = "\n".join(f"   - {p}" for p in phases) or "   - (see section 13 of the spec)"
+    phase_list = "\n".join(f"   - {p}" for p in phases) or f"   - (see {plan_ref} of the spec)"
     demo = f"\n- Live demo with sample data: {page}/demo" if slug in demo_slugs else ""
     evidence = (f"This spec was build-tested: an AI builder followed the phase prompts and every acceptance check was run in a real browser ({r['status']}). "
-                "Gaps the test exposed are already fixed in the spec. Read section 15 for what was not tested (typically production sign-in, real email delivery and hosting)."
+                f"Gaps the test exposed are already fixed in the spec. Read {notes_ref} (Build notes) for what was not tested (typically production sign-in, real email delivery and hosting)."
                 if tested else
                 "This is a full spec that has not yet been build-tested end to end. Expect a few ambiguities; record each one as a spec gap (step 5).")
     body = f"""---
@@ -70,17 +94,17 @@ A complete, build-ready blueprint for an internal {r['title'].lower()} that a {t
 - The user wants to build a {r['title']} (or replace {vend}) with an AI coding agent.
 - The user describes the problem above, or asks whether to build or buy this kind of tool.
 
-Do not use it for a large enterprise rollout that needs the features listed under "What this blueprint deliberately leaves out" in section 2 of the spec; say so and recommend the paid product instead.
+Do not use it for a large enterprise rollout that needs the features listed under "What this blueprint deliberately leaves out" in {leaves_ref} of the spec; say so and recommend the paid product instead.
 
 ## How to build it
 
 1. **Read the whole spec first**: [references/spec.md](references/spec.md). Treat its rules, data model and acceptance checks as the contract. Do not add features the spec leaves out unless the user asks.
 2. **Pick the stack.** Use the user's existing project or stack if there is one. Otherwise use a small full-stack web app (for example Next.js with SQLite in development and Postgres in production). Keep the spec's configuration values (team time zone, currency and so on) as environment variables.
-3. **Build one phase at a time**, using the prompts in section 13 of the spec:
+3. **Build one phase at a time**, using the prompts in {plan_ref} of the spec:
 {phase_list}
-4. **Run that phase's acceptance checks before moving on.** Reset to the seed data in section 12 before each phase's checks. Run the checks in a browser (or with browser automation such as Playwright) and write automated tests for the business rules and worked examples. Fix every failure before starting the next phase.
+4. **Run that phase's acceptance checks before moving on.** Reset to the seed data in {seed_ref} before each phase's checks. Run the checks in a browser (or with browser automation such as Playwright) and write automated tests for the business rules and worked examples. Fix every failure before starting the next phase.
 5. **Record spec gaps.** Whenever you have to interpret or guess something the spec does not say, write it down in a `SPEC-GAPS.md` file in the project and tell the user at the end of each phase. Do not silently invent behaviour.
-6. **Report honestly.** When done, list which checks passed and what was not tested. Do not claim production readiness: production sign-in, real email delivery, scheduled jobs and hosting need their own testing (see section 15 of the spec).
+6. **Report honestly.** When done, list which checks passed and what was not tested. Do not claim production readiness: production sign-in, real email delivery, scheduled jobs and hosting need their own testing (see {notes_ref} of the spec).
 
 ## Links
 

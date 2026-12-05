@@ -14,7 +14,7 @@ metadata:
 
 A complete, build-ready blueprint for an internal simple crm that a sales team of 1 to 15 people can run instead of paying per seat for HubSpot (free CRM), Pipedrive. The full spec is in [references/spec.md](references/spec.md): the problem, what the paid product actually does (checked on the vendor's own pages), what v1 keeps and leaves out, roles, data model, business rules, screens, edge cases, seed data, a four-phase build plan with acceptance checks, and build notes.
 
-This spec was build-tested: an AI builder followed the phase prompts and every acceptance check was run in a real browser (Build-tested 2026-10-15, 27/27 acceptance checks passed). Gaps the test exposed are already fixed in the spec. Read section 15 for what was not tested (typically production sign-in, real email delivery and hosting).
+This spec was build-tested: an AI builder followed the phase prompts and every acceptance check was run in a real browser (Build-tested 2026-10-15, 27/27 acceptance checks passed). Gaps the test exposed are already fixed in the spec. Read section 15 (Build notes) for what was not tested (typically production sign-in, real email delivery and hosting).
 
 ## When to use
 
