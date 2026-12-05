@@ -26,6 +26,16 @@ npx skills add samclaassen/internal-tool-blueprints --skill simple-crm   # one b
 
 Then ask your agent something like "build us a simple CRM" or "replace our Zendesk with something we own". The `internal-tool-blueprints` skill helps the agent pick the right blueprint. Skills live in [`skills/`](skills) and are generated from [`blueprints/`](blueprints) by `scripts/generate-skills.py`.
 
+## Use it from your AI assistant (MCP)
+
+The same blueprints are served by a read-only [MCP](https://modelcontextprotocol.io) server at `https://personalsoftwarefactory.com/mcp` (Streamable HTTP, no sign-in, nothing stored). Add that URL as a custom connector in Claude, a custom MCP server in ChatGPT, or a server in Cursor's `mcp.json`; in Claude Code:
+
+```bash
+claude mcp add --transport http psf-blueprints https://personalsoftwarefactory.com/mcp
+```
+
+Tools: `search_blueprints`, `get_blueprint`, `get_build_report`, `get_database_schema` and `get_saas_pricing`. Step-by-step setup for each client: [How to use these blueprints inside Claude, ChatGPT or Cursor](https://personalsoftwarefactory.com/guides/use-blueprints-in-claude-chatgpt-cursor).
+
 ## What "build-tested" means
 
 The same AI builder (Claude, working in Type) wrote each test build and its test scripts, following the spec one phase at a time; every acceptance check was then run in Chromium on fresh seed data. It is evidence that the spec is complete enough to build from, not an independent human audit, a comparison of AI builders, or a production-readiness guarantee. None of the test builds tested production sign-in, real email delivery or hosting; each blueprint's build notes list what was not tested. Method: https://personalsoftwarefactory.com/how-we-test
