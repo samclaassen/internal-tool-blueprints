@@ -1,4 +1,4 @@
-<!-- Mirrored from https://personalsoftwarefactory.com/blueprints/room-booking . The page has a labelled drawing and build-or-buy notes. Free to copy and adapt for your own team. -->
+<!-- Mirrored from https://personalsoftwarefactory.com/blueprints/room-booking . The page has a labelled drawing, build-or-buy notes and the build-test results. Free to copy and adapt for your own team. -->
 
 # Room Booking
 
@@ -60,7 +60,7 @@ All IDs are strings. Timestamps in UTC; times shown in the office time zone.
 
 **Settings** (one row): office_name, time_zone, office_open (07:00), office_close (20:00), office_days (Mon to Fri), check_in_window_minutes (10), room_max_minutes (240), room_advance_days (30), desk_advance_days (14), release_strikes (3).
 
-**Person**: id, name, email (unique, lowercase), role: admin | member, active.
+**Person**: id, name, email (unique, lowercase), role: admin | member, active, calendar_token (secret, random; the address of the person's calendar feed in R8).
 
 **Group**: id, name (such as "Leadership"); **GroupMember**: group_id, person_id.
 
@@ -72,9 +72,9 @@ All IDs are strings. Timestamps in UTC; times shown in the office time zone.
 
 **Series**: id, space_id, person_id, title, weekday, start_time, end_time, first_date, last_date, released_in_a_row, status: active | ended.
 
-**Booking**: id, space_id, person_id, title, starts_at, ends_at, series_id (optional), status: booked | checked_in | released | cancelled, checked_in_at, released_at, created_by (person or "display").
+**Booking**: id, space_id, person_id (empty for a booking made at a room display), title, starts_at, ends_at, series_id (optional), status: booked | checked_in | released | cancelled, checked_in_at, released_at, created_by (person or "display"). A booking made at a room display is saved as checked in, because someone is at the room, so it is never released.
 
-**Event** (append-only) and **Notification** (outbox): id, at, actor, type, data; and id, kind, to_email, subject, body, attachment (.ics), status: queued | sent | failed | logged, error.
+**Event** (append-only) and **Notification** (outbox): id, at, actor, type, data; and id, created_at, kind, to_email, subject, body, attachment (.ics), status: queued | sent | failed | logged, error. The Outbox lists notifications newest first.
 
 ## 6. Booking rules
 
@@ -82,11 +82,11 @@ A new or changed room booking is checked in this order, and the first failure is
 
 1. Office hours and 15-minute steps: "Rooms can be booked from 07:00 to 20:00, Monday to Friday, in 15-minute steps."
 2. Length at most room_max_minutes: "Rooms can be booked for up to 4 hours."
-3. For one-off bookings, no further ahead than room_advance_days: "Rooms can be booked up to 30 days ahead." (A recurring series may run up to 12 weeks ahead, R3.)
-4. Restricted space: "Only Leadership can book the Boardroom."
-5. No overlap with a booking (booked or checked in) or a block: "Atlas is booked 10:00 to 11:00 by Omar Ali."
+3. Not in the past, and for one-off bookings no further ahead than room_advance_days: "Bookings can't start in the past." or "Rooms can be booked up to 30 days ahead." Days ahead count calendar days from today in the office time zone, so from Thursday Oct 15 the last bookable day is Saturday Nov 14 and the first weekday refused is Monday Nov 16. (A recurring series may run up to 12 weeks ahead, R3.)
+4. Restricted space: "Only Leadership can book the Boardroom." (the template is "Only {group} can book the {space}.").
+5. No overlap with a booking (booked or checked in) or a block: "Atlas is booked 10:00 to 11:00 by Omar Ali.", or for a block "Cedar is blocked: maintenance" (the block's reason in lower case).
 
-Desk bookings are for a whole office day, at most desk_advance_days ahead, and one desk per person per day: "You already have desk B4 on Fri Oct 16."
+Desk bookings are for a whole office day (office_open to office_close), at most desk_advance_days ahead, and one desk per person per day. They are checked in this order: "Desks can be booked for office days only.", "Desks can't be booked for past days.", "Desks can be booked up to 14 days ahead.", "You already have desk B4 on Fri Oct 16.", "Desk A1 is taken by Omar Ali on Fri Oct 16."
 
 ### Worked examples (seed data in section 14; today is Thursday, October 15, 2026)
 
@@ -104,9 +104,9 @@ Desk bookings are for a whole office day, at most desk_advance_days ahead, and o
 | Event | Rule |
 |---|---|
 | Check in | Allowed from 15 minutes before the start until check_in_window_minutes after it, by the booker in the app or on the room's display. Desks need no check-in. |
-| Release | A room booking not checked in by start + check_in_window_minutes becomes released, its remaining time is free, and the booker is emailed. A job checks every minute. |
+| Release | A room booking not checked in by start + check_in_window_minutes becomes released, its remaining time is free, and the booker is emailed. A job checks every minute. released_at is start + check_in_window_minutes (10:10 for a 10:00 booking) whenever the job runs. The day view shows the released part (10:00 to 10:10) faded and the rest of the slot free; because bookings use 15-minute steps, the first new booking can start at 10:15. |
 | Strikes | Each released booking in a series adds one to released_in_a_row; a check-in resets it to 0. When it reaches release_strikes, the series ends: its future bookings are cancelled and the booker is emailed. |
-| End early | The booker can end a checked-in meeting early; the rest of the slot becomes free. |
+| End early | The booker can end a checked-in meeting early: its end becomes the current minute and the rest of the slot becomes free. |
 
 ## 8. Business rules
 
@@ -115,20 +115,20 @@ Desk bookings are for a whole office day, at most desk_advance_days ahead, and o
 - **R3. Recurring bookings** repeat weekly on one weekday for up to 12 weeks, and are not limited by room_advance_days. Each date is checked separately against the other rules; dates that fail are skipped and listed ("Skipped Tue Oct 27: Cedar is blocked: maintenance"), and the rest are booked.
 - **R4. Check-in and release** follow section 7. A released or cancelled booking never comes back.
 - **R5. Strikes.** A series ends after release_strikes released bookings in a row (section 7).
-- **R6. Own bookings.** Members edit, cancel and check in only their own bookings; admins can act on any booking. Cancelling a booking that has started is refused; end it early instead.
-- **R7. Room displays** can only read their own room's schedule for today, check in the current booking, and create a booking for that room of 15 or 30 minutes starting now, if free and within the rules, titled "Booked at the room".
+- **R6. Own bookings.** Members edit, cancel and check in only their own bookings; admins can act on any booking. Cancelling a booking that has started is refused; end it early instead. Once a booking has started, only its end can be changed (extending is checked like a new booking); the room, date and start can't. An admin cancelling someone else's booking must give a reason.
+- **R7. Room displays** can only read their own room's schedule for today, check in the current booking, and create a booking for that room of 15 or 30 minutes, if free and within the rules, titled "Booked at the room". It starts at the current 15-minute step, so Book 30 minutes pressed at 10:10 books 10:00 to 10:30.
 - **R8. Calendar.** Each confirmation email carries an .ics file, and each person has a private calendar feed (/calendar/<token>.ics) of their upcoming bookings; cancelled and released bookings send an updated .ics with status cancelled.
 - **R9. Utilisation.** For a week, a room's utilisation is the hours of its bookings that were not cancelled or released, divided by its office hours that week (13 hours × 5 days = 65). The no-show rate is released bookings divided by all room bookings that started that week, not counting cancelled ones.
 - **R10. Events.** Every change writes an event; events are never edited or deleted.
 
 ## 9. Screens
 
-1. **Day view** (home): a date picker, floors as tabs, rooms as rows and the office day as columns in 15-minute steps, bookings as blocks with title and booker; click a free slot to book. Filters for capacity and features.
-2. **Booking form**: space, title, date, start and end, repeat weekly with an end date, and a live check of the rules before saving.
+1. **Day view** (home): a date picker, floors as tabs, rooms as rows and the office day as columns in 15-minute steps, bookings as blocks with title and booker; click a free slot to book. Filters for capacity ("8 or more") and features apply to every floor, and each floor tab shows how many rooms match, such as "Floor 2 (0)".
+2. **Booking form**: space, title, date, start and end, repeat weekly with an end date, and a live check of the rules before saving. For a weekly booking the date is the first date and the end date is the last date included: "every Tuesday for 8 weeks" from Tue Oct 20 has the end date Tue Dec 8.
 3. **My bookings**: upcoming bookings and series, with check in, edit, end early and cancel.
-4. **Desks**: each floor's desks by zone for a chosen day, free or taken (with who), and **Who's in**: everyone with a desk that day, by team.
-5. **Room display** (/display/<token>, tablet): room name; "Available until 14:00", or for a booking not yet checked in "Client call prep, 10:00 to 11:00. Check in by 10:10" with a Check in button, or once checked in "In use: Client call prep, until 11:00"; the next two bookings; and Book 15 or 30 minutes when free.
-6. **Reports** (admin): utilisation and no-show rate per room for a chosen week, with the week before for comparison.
+4. **Desks**: each floor's desks by zone for a chosen day, free or taken (with who), and **Who's in**: everyone with a desk that day, with their desk, grouped by desk zone (people have no team field).
+5. **Room display** (/display/<token>, tablet): room name; "Available until 14:00", or for a booking not yet checked in "Client call prep, 10:00 to 11:00. Check in by 10:10" with a Check in button, or once checked in "In use: Client call prep, until 11:00"; the next two bookings; and Book 15 or 30 minutes when free. During a block it shows "Blocked: Maintenance", and outside office hours or on a closed day "Closed", with no Book buttons.
+6. **Reports** (admin): utilisation and no-show rate per room for a chosen week, with the week before for comparison. A week runs from Monday 00:00 to the next Monday 00:00 in the office time zone, a booking belongs to the week its start falls in, and the report opens on last week. Percentages are whole numbers rounded half up (4 of 65 hours is 6%; 3 of 23 is 13%). Office hours are not reduced by blocks.
 7. **Floors and spaces**, **Blocks**, **Groups**, **People**, **Room displays** (tokens), **Settings**, **Outbox** (admin).
 
 ## 10. Notifications
@@ -140,6 +140,8 @@ Desk bookings are for a whole office day, at most desk_advance_days ahead, and o
 | Booking released | Booker | "Released: Atlas at 10:10 (no check-in)" |
 | Series ended | Booker | "Your weekly Sales sync in Birch has ended after 3 missed check-ins" |
 | Booking cancelled by an admin | Booker | "Cancelled: Birch, Tue Oct 20 (reason)" |
+| Booking cancelled by the booker | Booker | "Cancelled: Birch, Tue Oct 20" (with .ics, status cancelled) |
+| Desk booked | Booker | "Booked: desk B4, Fri Oct 16" (with .ics) |
 
 Write every email to the outbox first, then send it. With no provider configured, set status logged. The every-minute job is protected by a CRON_SECRET header and is safe to run twice. A failed email never blocks a booking.
 
@@ -149,7 +151,7 @@ All "now" reads go through one function that adds the development clock offset, 
 
 ## 12. Report export
 
-The weekly report downloads as CSV: room, floor, capacity, office hours, booked hours used, utilisation %, bookings, released, no-show %.
+The weekly report downloads as CSV: room, floor, capacity, office hours, booked hours used, utilisation %, bookings, released, no-show %. One row per active room, in the order of the report; percentages are whole numbers without the % sign and hours have up to two decimals.
 
 ## 13. Edge cases
 
@@ -162,7 +164,7 @@ The weekly report downloads as CSV: room, floor, capacity, office hours, booked 
 
 ## 14. Seed data
 
-Office "Cedar & Co", Chicago, time zone America/Chicago, open 07:00 to 20:00 Monday to Friday. Dates are relative to today; the examples assume today is Thursday, October 15, 2026.
+Office "Cedar & Co", Chicago, time zone America/Chicago, open 07:00 to 20:00 Monday to Friday. Dates are relative to the Monday of the current week, so the seed's weekdays always hold: "Tuesday Oct 27" is the Tuesday after next, "tomorrow (Friday)" is the day after a Thursday. The examples and the acceptance checks assume today is Thursday, October 15, 2026, 08:00 Chicago time: run the checks with the server's clock there. Reset to seed data also sets the development clock offset back to zero.
 
 People (emails firstname@cedarco.example): Grace Lee (admin, office manager), Omar Ali, Priya Nair, Ben Cole, Zoe Hart (all members). Group Leadership: Zoe Hart.
 
@@ -178,19 +180,19 @@ Spaces:
 | Floor 2 | Desks A1 to A6 | desk | zone A |
 | Floor 3 | Desks B1 to B6 | desk | zone B |
 
-Block: Cedar, Tuesday Oct 27, all day, "Maintenance".
+Block: Cedar, Tuesday Oct 27, all day (00:00 to 24:00), "Maintenance".
 
 Today: Omar Ali, Atlas 10:00 to 11:00 "Client call prep" (booked, not checked in); Zoe Hart, Boardroom 13:00 to 14:00 "Board prep"; Priya Nair, Birch 14:00 to 15:00 "Design review".
 
-Series: Ben Cole, Birch, Tuesdays 09:00 to 09:30 "Sales sync", for 12 weeks from four weeks ago; the last two Tuesdays were released (released_in_a_row 2).
+Series: Ben Cole, Birch, Tuesdays 09:00 to 09:30 "Sales sync", 12 dates from Tuesday Sep 22 to Tuesday Dec 8: Sep 22 and Sep 29 checked in, Oct 6 and Oct 13 released (released_in_a_row 2), Oct 20 to Dec 8 booked.
 
 Desks: Omar has A1 and Priya has B2 tomorrow (Friday).
 
-Last week (Monday Oct 5 to Friday Oct 9): Atlas 10 bookings totalling 26 hours, none released; Birch 8 bookings totalling 16 hours, of which 2 (3 hours) were released, Ben's Sales sync on Tuesday Oct 6 (30 minutes) and a 2.5-hour workshop; Cedar 5 bookings totalling 5 hours, of which 1 (1 hour) was released; no other room bookings. That gives Atlas 40%, Birch 20% and Cedar 6% utilisation, and a no-show rate of 13% (3 of 23).
+Last week (Monday Oct 5 to Friday Oct 9): Atlas 10 bookings totalling 26 hours, none released; Birch 8 bookings totalling 16 hours, of which 2 (3 hours) were released, Ben's Sales sync on Tuesday Oct 6 (30 minutes) and a 2.5-hour workshop; Cedar 5 bookings totalling 5 hours, of which 1 (1 hour) was released; no other room bookings. That gives Atlas 40%, Birch 20% and Cedar 6% utilisation, and a no-show rate of 13% (3 of 23). Bookings that add up to it: Atlas, every day 09:00 to 11:30 and 14:00 to 16:30, except Wednesday and Friday mornings, 09:00 to 12:00, all checked in; Birch, Monday 10:00 to 12:00 and 14:00 to 16:00, Tuesday 09:00 to 09:30 (the Sales sync, released) and 13:00 to 15:00, Wednesday 13:00 to 15:30 "Workshop" (released), Thursday 09:00 to 11:30 and 14:00 to 16:30, Friday 10:00 to 12:00; Cedar, every day 11:00 to 12:00, Wednesday's released. The others are checked in, booked by the five people in turn.
 
 ## 15. Build plan
 
-Send these prompts one at a time after pasting this file. Each phase ends with checks you can run by clicking through the app. Start each phase's checks from a fresh load of the seed (the reset button); checks within a phase run in order on the same data.
+Send these prompts one at a time after pasting this file. Each phase ends with checks you can run by clicking through the app. Start each phase's checks from a fresh load of the seed (the reset button); checks within a phase run in order on the same data, except Phase 3's, which each start from a fresh seed because each moves the clock forward from 08:00 and the clock never goes back.
 
 ### Phase 1: Foundation and the day view
 
@@ -228,7 +230,7 @@ When you're done, list what you built and anything in the spec you had to interp
 - [ ] Priya booking Atlas today 10:30 to 11:30 is refused with "Atlas is booked 10:00 to 11:00 by Omar Ali.", and Ben booking Birch 09:00 to 14:00 is refused with "Rooms can be booked for up to 4 hours."
 - [ ] Omar can't book the Boardroom ("Only Leadership can book the Boardroom."), and Zoe can.
 - [ ] Priya books Cedar every Tuesday 15:00 to 16:00 for 8 weeks: 7 bookings are made, Tuesday Oct 27 is listed as skipped for maintenance, and her email lists the skipped date and has an .ics file.
-- [ ] Booking a room 31 days ahead is refused, and so is a booking from 19:30 to 20:30.
+- [ ] Booking a room for Monday Nov 16, the first weekday more than 30 days ahead, is refused with "Rooms can be booked up to 30 days ahead.", and a booking from 19:30 to 20:30 is refused with "Rooms can be booked from 07:00 to 20:00, Monday to Friday, in 15-minute steps."
 - [ ] Zoe books desk B4 for Friday; booking A2 for the same Friday is refused with "You already have desk B4 on Fri Oct 16."; Who's in for Friday lists Omar, Priya and Zoe.
 - [ ] Omar can't cancel Priya's booking, including by a direct request.
 
@@ -244,7 +246,7 @@ When you're done, list what you built and anything in the spec you had to interp
 ```
 
 **Acceptance checks**
-- [ ] Moving the clock to 10:10 and running the job releases Omar's Atlas booking, shows Atlas free from 10:10, and emails Omar; checking in at 10:05 instead keeps it booked.
+- [ ] Moving the clock to 10:10 and running the job releases Omar's Atlas booking, shows Atlas free from 10:10, and emails Omar; from a fresh seed, checking in at 10:05 instead keeps it booked.
 - [ ] Atlas's room display at 10:05 shows "Client call prep, 10:00 to 11:00. Check in by 10:10" and a Check in button; after checking in it shows "In use: Client call prep, until 11:00".
 - [ ] The Phone booth's display at 10:00 offers Book 15 or 30 minutes; booking 30 minutes creates "Booked at the room" from 10:00 to 10:30, and the display can't see any other room.
 - [ ] Moving the clock to next Tuesday 09:10 and running the job releases Ben's Sales sync for the third time in a row: the series ends, its future bookings are cancelled, and Ben is emailed.
@@ -272,3 +274,44 @@ When you're done, list what you built and anything in the spec you had to interp
 - Catering or equipment requests on a booking.
 - Several office locations with their own hours.
 - A Slack command that finds a free room now.
+
+## 17. Build notes from our test build
+
+We built this blueprint by sending the four phase prompts above, in order, to an AI builder (Claude, working in Type, building each phase in a fresh folder that held only this spec and the code so far, and writing down after each phase what it built and what it had to interpret), then checked every acceptance item in a real browser. Each phase's checks started from Reset to seed data with the server's clock at Thursday, October 15, 2026, 08:00 Chicago time, and ran in order on the same data, except Phase 3's, which each started from a fresh seed. Where a check says something is refused, the person saw the reason on screen and a direct request got an error with nothing changed. Bookings were made through the booking form, desks on the Desks screen, the room displays were used as a tablet would, the every-minute job was run with the development clock and Run job now, emails and their .ics files were read in the outbox, and the CSV export was downloaded and parsed.
+
+**Result:** 17 of 17 acceptance checks passed in one final browser run on a fresh database, plus 17 automated tests. The item-by-item results are in [acceptance-results.json](/builds/room-booking/acceptance-results.json).
+
+**Gaps the build found, now fixed in this spec:**
+1. The seed was "relative to today" but named Tuesday Oct 27, "tomorrow (Friday)" and last week's Monday Oct 5 to Friday Oct 9, which only hold on a Thursday. The seed is now anchored on the Monday of the current week, and the checks run with the clock at Thursday, October 15, 2026, 08:00 Chicago time.
+2. "For 12 weeks from four weeks ago" with "the last two Tuesdays were released" could start the Sales sync on Sep 15 or Sep 22. The seed now lists its 12 dates, Sep 22 to Dec 8, and which were checked in, released and booked.
+3. Last week's bookings were given only as totals per room, so the 40%, 20% and 6% depended on invented times. The seed now lists every booking that adds up to them.
+4. "Booking a room 31 days ahead" from Thursday Oct 15 lands on Sunday Nov 15, which the office-hours rule refuses before the 30-day rule runs. The check now books Monday Nov 16, the first weekday more than 30 days ahead, and quotes both messages.
+5. Phase 3's checks contradicted "checks within a phase run in order on the same data": the first checks Omar in at 10:05 "instead", the second needs him not checked in at 10:05, and the clock only moves forward. Phase 3's checks now each start from a fresh seed.
+6. "Every Tuesday for 8 weeks" didn't match a form that asks for an end date. The date is the first date and the end date the last one included, so 8 weeks from Tue Oct 20 ends on Tue Dec 8.
+7. R7 books "15 or 30 minutes starting now", but rooms are booked in 15-minute steps. A display booking now starts at the current 15-minute step, so Book 30 minutes pressed at 10:10 books 10:00 to 10:30.
+8. A booking made at a room display has no booker, but Booking needed a person, and nobody could check it in. person_id is now empty for display bookings, which are saved as checked in.
+9. "Released at 10:10" and "shows Atlas free from 10:10" didn't say what released_at records if the job runs late, or how the free time fits 15-minute steps. released_at is start plus the window, the released part shows faded, and the first new booking can start at 10:15.
+10. The room display's text was given for free, waiting and in-use rooms only. It now shows "Blocked: Maintenance" during a block and "Closed" outside office hours, with no Book buttons.
+11. Nothing said what changing a booking that has started may change. Only its end can change, and extending it is checked like a new booking.
+12. No rule refused a booking in the past. Rule 3 now refuses it with "Bookings can't start in the past."
+13. Rule 5 gave the overlap message for a booking but not for a block. A block gives "Cedar is blocked: maintenance", the block's reason in lower case, as R3's skipped-date line already showed.
+14. Only one desk message was written. The desk rules now list all five messages in the order they are checked.
+15. "Only Leadership can book the Boardroom." had no template for other groups and rooms. It is now "Only {group} can book the {space}."
+16. Section 10 had no email for a member cancelling their own booking or for a desk booking, and nothing said whether an admin must give the reason in "Cancelled: Birch, Tue Oct 20 (reason)". Both emails are now in the table, and an admin must give a reason.
+17. The Outbox had no timestamp to list it by. Notification now has created_at, and the Outbox lists newest first.
+18. R8 gives each person a private feed at /calendar/<token>.ics, but Person had no token. Person now has calendar_token.
+19. Who's in listed people "by team", but people have no team. It now groups people by desk zone, with each person's desk.
+20. The day view's capacity and feature filters didn't say whether they apply to one floor or all. They apply to every floor, and each floor tab shows how many rooms match.
+21. Reports didn't say which bookings belong to a week or which week opens first. A week runs Monday 00:00 to Monday 00:00 in the office time zone, a booking belongs to the week its start falls in, and the report opens on last week.
+22. Percentages had no rounding rule, and Cedar's 4 of 65 hours is 6.15%. They are whole numbers rounded half up.
+23. R9 didn't say whether a blocked room has fewer office hours. Blocks don't reduce office hours.
+24. The CSV listed its columns but not the order of rows or the number formats. One row per active room in the report's order, percentages as whole numbers without the % sign, hours with up to two decimals.
+
+**What we did not test:**
+- Production sign-in: everyone used the development "sign in as" switcher; built-in or Google sign-in limited to the company domain was never tried with real credentials.
+- Real email delivery: every email was logged in the outbox; no email provider was configured, and no calendar app imported the .ics files or subscribed to the feed.
+- A real scheduler: the every-minute job ran from the development "Run job now" button after moving the development clock, plus direct calls to the protected endpoint; no cron called it every minute.
+- Two people booking at the same instant: the database trigger was tested with direct inserts, not two simultaneous requests.
+- Daylight saving: a weekly series keeping its local time across November 1 is covered by the builder's unit tests only.
+- Hosting: the checks ran on localhost with SQLite.
+- Room displays on a real tablet, and phones beyond one 390-pixel Chromium viewport.

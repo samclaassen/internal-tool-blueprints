@@ -22,8 +22,8 @@ metadata:
 
 | Skill | Tool | Replaces | Team size | Status |
 |---|---|---|---|---|
-| `contract-tracker` | Contract Tracker | ContractSafe | 5–200 people | Spec |
-| `document-requests` | Document Requests | Content Snare | 2–50 people | Spec |
+| `contract-tracker` | Contract Tracker | ContractSafe | 5–200 people | Build-tested |
+| `document-requests` | Document Requests | Content Snare | 2–50 people | Build-tested |
 | `expense-reports` | Expense Reports | Expensify | 5–100 people | Build-tested |
 | `invoice-reminders` | Invoice Reminders | Chaser | 2–50 people | Build-tested |
 | `saas-spend-tracker` | SaaS Spend Tracker | Zylo | 10–200 people | Build-tested |
@@ -39,11 +39,11 @@ metadata:
 | `inspections` | Inspections | SafetyCulture | 5–200 people | Build-tested |
 | `knowledge-base` | Internal Knowledge Base | Guru | 5–80 people | Build-tested |
 | `inventory-tracker` | Inventory Tracker | Sortly | 5–50 people | Build-tested |
-| `maintenance-requests` | Maintenance Requests | MaintainX | 5–200 people | Spec |
+| `maintenance-requests` | Maintenance Requests | MaintainX | 5–200 people | Build-tested |
 | `project-status-board` | Project Status Board | Monday.com | 5–50 people | Build-tested |
-| `room-booking` | Room Booking | Skedda | 10–200 people | Spec |
+| `room-booking` | Room Booking | Skedda | 10–200 people | Build-tested |
 | `training-manual` | Training Manual | Trainual | 5–200 people | Build-tested |
-| `visitor-sign-in` | Visitor Sign-In | Envoy | 10–200 people | Spec |
+| `visitor-sign-in` | Visitor Sign-In | Envoy | 10–200 people | Build-tested |
 | `employee-onboarding` | Employee Onboarding | BambooHR | 5–150 people | Build-tested |
 | `hiring-pipeline` | Hiring Pipeline | Greenhouse | 5–75 people | Build-tested |
 | `okr-tracker` | OKR Tracker | Perdoo | 5–100 people | Build-tested |
@@ -57,7 +57,7 @@ metadata:
 | `feedback-inbox` | Customer Feedback Inbox | Productboard | 3–50 people | Build-tested |
 | `feature-requests` | Feature Requests | Canny | 2–50 people | Build-tested |
 | `help-desk` | Help Desk | Zendesk | 2–25 people | Build-tested |
-| `nps-surveys` | NPS Surveys | Delighted | 2–100 people | Spec |
+| `nps-surveys` | NPS Surveys | Delighted | 2–100 people | Build-tested |
 | `status-page` | Status Page | Statuspage | 2–50 people | Build-tested |
 
 Pages with drawings, demos and test results: https://personalsoftwarefactory.com/blueprints

@@ -1,4 +1,4 @@
-<!-- Mirrored from https://personalsoftwarefactory.com/blueprints/contract-tracker . The page has a labelled drawing and build-or-buy notes. Free to copy and adapt for your own team. -->
+<!-- Mirrored from https://personalsoftwarefactory.com/blueprints/contract-tracker . The page has a labelled drawing, build-or-buy notes and the build-test results. Free to copy and adapt for your own team. -->
 
 # Contract Tracker
 
@@ -52,6 +52,8 @@ AI extraction from PDFs and contract chat, full-text search inside documents, re
 | Owner | Whoever is responsible for a contract | Edit their contracts, upload documents, record decisions; receives the reminders. |
 | Member | Everyone else | See and search contracts that aren't confidential; no editing. |
 
+Owner is not a role a person has: Person.role is admin or member, and a person is the owner of the contracts whose owner_id is theirs, so a member can be an owner. Only admins create contracts and counterparties. Owners edit their own contracts' details, documents and decisions, but only admins change a contract's owner or its confidential flag.
+
 Confidential contracts are visible only to their owner and admins. The server enforces every permission.
 
 ## 5. Data model
@@ -60,30 +62,31 @@ All IDs are strings. Timestamps in UTC.
 
 **Settings** (one row): company_name, time_zone, notice_reminder_days (60, 30, 7), expiry_reminder_days (90, 30).
 
-**Person**: id, name, email (unique, lowercase), role: admin | member, active.
+**Person**: id, name, email (unique, lowercase), role: admin | member, active, calendar_token (a long random secret for the calendar feed, unique).
 
 **Counterparty**: id, name (unique), kind: customer | supplier | landlord | insurer | other, contact_email.
 
 **Contract**
-- id, number (C-001), title, counterparty_id, type (such as Customer agreement, Services, Lease, NDA, Insurance, Software), owner_id, confidential, tags
+- id, number (C-001, C-002 and so on, the next unused number, never reused), title, counterparty_id, type (such as Customer agreement, Services, Lease, NDA, Insurance, Software), owner_id, confidential, tags (a comma-separated list of free-text tags; the tag filter matches one whole tag, case-insensitive)
 - annual_value_cents (0 for no value), start_date, end_date (empty for evergreen contracts), auto_renew, renewal_term_months, notice_days
 - status: active | ending | ended, decision: none | renew | renegotiate | cancel, decision_note, notice_sent_on, late_notice (boolean)
 
-**Document**: id, contract_id, label (Original, Amendment 1, Renewal 2027), file storage key, uploaded_at, uploaded_by.
+**Document**: id, contract_id, label (Original, Amendment 1, Renewal 2027), file storage key, original filename, size in bytes, uploaded_at, uploaded_by.
 
 **ReminderSent**: contract_id, kind: notice | expiry, days_before, for_date, sent_on. Unique on contract, kind, days_before and for_date.
 
-**Term** (append-only history): contract_id, start_date, end_date, how: signed | auto_renewed | extended.
+**Term** (append-only history): contract_id, start_date, end_date, how: signed | auto_renewed | extended. "signed" is written when a contract is created, "auto_renewed" by each roll-over, and "extended" when an edit moves the end date later (start = the old end date + 1 day).
 
-**Event** (append-only) and **Notification** (outbox): id, at, actor, type, data; and id, kind, to_email, subject, body, status: queued | sent | failed | logged, error.
+**Event** (append-only) and **Notification** (outbox): id, at, actor, type, contract_id (empty for events that aren't about one contract), data; and id, created_at, kind, to_email, subject, body, status: queued | sent | failed | logged, error. The Outbox lists notifications newest first.
 
 ## 6. Key dates
 
-- **Notice deadline** (auto-renewing contracts with an end date) = end_date − notice_days. That is the last day to tell the counterparty you won't renew.
-- **Reminders**: for auto-renewing contracts, notice_reminder_days before the notice deadline (60, 30 and 7 days), to the owner, with admins copied on the last one; for contracts that don't auto-renew, expiry_reminder_days before the end date (90 and 30 days). Each reminder is sent once (ReminderSent), on the first daily run on or after its date.
+- **Notice deadline** (auto-renewing contracts with an end date) = end_date − notice_days. That is the last day to tell the counterparty you won't renew. Notice given on the deadline day is on time; from the next day the contract shows "Notice deadline already passed".
+- **Expiry** (contracts that don't auto-renew): the key date is the end date, shown as "Expires in N days" when it is 31 days away or fewer and "Expires Mar 1, 2027" otherwise.
+- **Reminders**: for auto-renewing contracts, notice_reminder_days before the notice deadline (60, 30 and 7 days), to the owner, with admins copied on the last one; for contracts that don't auto-renew, expiry_reminder_days before the end date (90 and 30 days). Each reminder is sent once (ReminderSent), on the first daily run on or after its date. If several reminders for the same key date are due on one run (the job didn't run, or a contract was entered late), only the one nearest the key date is sent and the others are recorded in ReminderSent as covered. A reminder whose key date has already passed is not sent.
 - **Evergreen** contracts (no end date) have no deadline; they show "Ends with {notice_days} days' notice".
-- **Roll-over**: on the day after the end date of an auto-renewing contract whose decision isn't cancel, a new term starts: start = end + 1 day, end = end + renewal_term_months; reminders start again for the new deadline, and the owner is emailed "Renewed automatically".
-- **Ending**: a contract with decision cancel (or that doesn't auto-renew) becomes ended the day after its end date.
+- **Roll-over**: on the day after the end date of an auto-renewing contract whose decision isn't cancel, a new term starts: start = end + 1 day, end = end + renewal_term_months (when that day doesn't exist in the month, the last day of the month: Jan 31 + 1 month = Feb 28); reminders start again for the new deadline, and the owner is emailed "Renewed automatically". The roll-over clears the decision, decision note, notice_sent_on and late_notice, so the new term needs its own decision.
+- **Ending**: a contract with decision cancel (or that doesn't auto-renew) becomes ended the day after its end date. Status ending is set only by recording Cancel; a contract that simply doesn't renew stays active until it ends.
 
 ### Worked examples (seed data in section 14; today is Thursday, October 15, 2026)
 
@@ -100,31 +103,33 @@ All IDs are strings. Timestamps in UTC.
 
 | Decision | Who | Rule |
 |---|---|---|
-| Renew | Owner or admin | Records the choice; the roll-over happens on its date |
+| Renew | Owner or admin | Records the choice; the roll-over happens on its date. Only for auto-renewing contracts: to keep a contract that doesn't renew, edit its end date (a Term with how = extended) |
 | Renegotiate | Owner or admin | Records the choice and a note; reminders continue until the deadline |
-| Cancel | Owner or admin | Needs notice_sent_on and a note (and usually a document, such as the notice letter); status becomes ending. If notice_sent_on is after the notice deadline, ask for confirmation and set late_notice, shown as "Late notice: check with the counterparty" |
-| Undo | Admin | Before the end date, with a reason |
+| Cancel | Owner or admin | Needs notice_sent_on (today or earlier) and a note (and usually a document, such as the notice letter, which is not required); status becomes ending. If notice_sent_on is after the notice deadline, ask for confirmation and set late_notice, shown as "Late notice: check with the counterparty". The server refuses a late Cancel unless the request says it was confirmed. A contract that doesn't auto-renew has no notice deadline, so its Cancel is never late |
+| Undo | Admin | Up to and including the end date, with a reason. Clears the decision, note, notice_sent_on and late_notice and sets status back to active |
+
+Reminders continue while the decision is none or renegotiate and stop once Renew or Cancel is recorded. From none or renegotiate, the owner or an admin can record any decision; once Renew or Cancel is recorded, only an admin's Undo clears it. Decisions can't be recorded on an ended contract.
 
 ## 8. Business rules
 
-- **R1. Dates.** end_date is after start_date; notice_days is 0 to 365; renewal_term_months is 1 to 60 and required when auto_renew is on.
-- **R2. Key dates and reminders** follow section 6, run by a daily job at 08:00 that is safe to run twice.
+- **R1. Dates.** end_date is after start_date; notice_days is 0 to 365; renewal_term_months is 1 to 60 and required when auto_renew is on. An auto-renewing contract must have an end date.
+- **R2. Key dates and reminders** follow section 6, run by a daily job at 08:00 in the company time zone that is safe to run twice. A scheduler (the platform's cron, or one inside the server) runs it once per company date; admins, and anyone in development, can also run it with "Run daily job now".
 - **R3. Roll-over** follows section 6 and writes a Term row and an event; it never runs for a contract with decision cancel.
 - **R4. Decisions** follow section 7, and are kept in the event log.
-- **R5. Confidential** contracts, and their documents, are visible only to the owner and admins, everywhere: lists, search, dashboard, export and direct requests.
-- **R6. Documents** are PDFs up to 25 MB, stored privately, downloaded only by people who can see the contract.
-- **R7. Commitments.** The dashboard's committed value for the next 12 months = for each active or ending contract with a value, annual_value_cents × the share of the next 12 months its current term covers, counting a roll-over only if its decision is renew.
-- **R8. Ownership.** Every active contract has an active owner; deactivating a person requires reassigning their contracts first.
-- **R9. Search** matches the contract title, number, counterparty, type and tags.
+- **R5. Confidential** contracts, and their documents, are visible only to the owner and admins, everywhere: lists, search, counterparty pages, dashboard (including the committed value figures), calendar feeds, export and direct requests. A direct request for a contract or document you can't see gets "not found" (404), so its existence isn't revealed.
+- **R6. Documents** are PDFs up to 25 MB, stored privately, downloaded only by people who can see the contract. A PDF means the declared type is application/pdf, the file starts with "%PDF-" and the name ends in .pdf; 25 MB is 25 × 1024 × 1024 bytes, and a larger upload is refused from its declared size before it is read. Only the owner or an admin can upload.
+- **R7. Commitments.** The dashboard's committed value for the next 12 months = for each active or ending contract with a value, annual_value_cents × the share of the next 12 months its current term covers, counting a roll-over only if its decision is renew. The next 12 months run from today to the day before the same date next year; the share is the number of those days the term covers ÷ the number of days in the window, rounded to the cent per contract. An evergreen contract covers the whole window. Renew counts the next term only. Example on Oct 15, 2026: the Acme agreement's term covers 109 of 365 days, $35,836; with Renew recorded its next term covers the other 256, so it counts the full $120,000.
+- **R8. Ownership.** Every active contract has an active owner; deactivating a person requires reassigning their contracts first. "Active" here means status active or ending.
+- **R9. Search** matches the contract title, number, counterparty, type and tags: case-insensitive, matching part of a word; with several words, every word must match one of those fields.
 - **R10. Events.** Every change writes an event; events and terms are never edited or deleted.
 
 ## 9. Screens
 
-1. **Dashboard** (home): notice deadlines in the next 90 days, contracts expiring in the next 90 days, decisions waiting, late notices, and committed value for the next 12 months by type.
+1. **Dashboard** (home): notice deadlines in the next 90 days, contracts expiring in the next 90 days, decisions waiting, late notices, and committed value for the next 12 months by type. "In the next 90 days" means from today to today + 90 days, both included. Expiring lists contracts that will stop: ones that don't auto-renew and auto-renewing ones with Cancel recorded (other auto-renewing contracts appear under notice deadlines). Decisions waiting lists the contracts with a notice deadline in the next 90 days whose decision is none or renegotiate. Late notices lists contracts with late_notice that haven't ended.
 2. **Contracts**: search and filters (type, owner, counterparty, status, tag, auto-renew), with key date and value columns.
 3. **Contract page**: details, key dates and the reminders sent and due, terms history, documents, decision panel, and the event log.
-4. **Counterparties**: each with its contracts.
-5. **Calendar feed** (/calendar/<token>.ics) of notice deadlines and expiry dates for the contracts each person can see.
+4. **Counterparties**: each with the contracts the viewer can see.
+5. **Calendar feed** (/calendar/<token>.ics, using the person's calendar_token, with the link shown on their dashboard) of notice deadlines and expiry dates for the contracts each person can see: all-day events for the notice deadline of each auto-renewing contract and the end date of each contract that doesn't renew or has Cancel recorded; ended contracts are left out.
 6. **People**, **Settings**, **Outbox** (admin).
 
 ## 10. Notifications
@@ -134,22 +139,24 @@ All IDs are strings. Timestamps in UTC.
 | Notice reminder | Owner (admins copied on the 7-day one) | "Notice deadline in 30 days: Zendesk subscription (Nov 15)" |
 | Expiry reminder | Owner | "Expires in 90 days: Bluebird NDA (Mar 1)" |
 | Renewed automatically | Owner | "Renewed: Zendesk subscription, now to Dec 15, 2027" |
-| Decision recorded | Admins | "Cancel recorded: Zendesk subscription (notice sent Nov 10)" |
+| Decision recorded | Admins | "Cancel recorded: Zendesk subscription (notice sent Nov 10)"; for the others "Renew recorded: Acme master services agreement" and "Renegotiate recorded: …" |
 | Late notice | Owner and admins | "Late notice: Zendesk subscription; check with Zendesk" |
 
 Write every email to the outbox first, then send it. With no provider configured, set status logged. A failed email never blocks the action that caused it.
 
+Each Notification has one to_email, so an email to several people is one outbox row per address, and a person who is both owner and admin gets one copy. "Admins copied on the 7-day one" means the reminder with the smallest of notice_reminder_days. The number of days in a reminder's subject is counted from the day the job runs to the key date, so a late run says "in 6 days". A late Cancel sends both emails: Late notice to the owner and admins, and Cancel recorded to the admins.
+
 ## 11. Time
 
-All "now" reads go through one function that adds the development clock offset, so reminders, deadlines and roll-overs can be tested by moving the clock.
+All "now" reads go through one function that adds the development clock offset, so reminders, deadlines and roll-overs can be tested by moving the clock. "Today" is the date in the company time zone. The development control moves the clock forward to a chosen date (it never moves back); the offset is stored with the data, survives a restart, and "reset to seed data" sets it back to zero. Moving the clock does not run the daily job.
 
 ## 12. Export
 
-Admins export contracts as CSV: number, title, counterparty, type, owner, confidential, annual value, start, end, auto-renew, renewal term, notice days, notice deadline, decision, status. Members' exports leave out confidential contracts.
+Everyone can export contracts as CSV: number, title, counterparty, type, owner, confidential, annual value, start, end, auto-renew, renewal term, notice days, notice deadline, decision, status. An export contains exactly the contracts the person can see (R5), so members' exports leave out confidential contracts except ones they own, and it follows the list's current search and filters (with none, the whole register, ended contracts included). Formats: dates as YYYY-MM-DD, annual value in dollars with two decimals (120000.00), confidential and auto-renew as yes or no, owner as the person's name, empty cells for no end date, renewal term or notice deadline, and standard CSV quoting.
 
 ## 13. Edge cases
 
-- A notice deadline falls on a weekend: the deadline stays as calculated; the reminders say which weekday it is.
+- A notice deadline falls on a weekend: the deadline stays as calculated; the reminders say which weekday it is in the email body ("Sunday, Nov 15, 2026"), and the contract page and dashboard show the weekday next to the date.
 - notice_days is longer than the term: the notice deadline is before the start of the term; the contract shows "Notice deadline already passed" from day one.
 - An end date in the past for an auto-renewing contract when it is entered: it rolls over on the next daily run, as many terms as needed, each recorded.
 - A contract's end date changes: reminders already sent stay sent; new ones follow the new dates.
@@ -157,7 +164,7 @@ Admins export contracts as CSV: number, title, counterparty, type, owner, confid
 
 ## 14. Seed data
 
-Company "Harbor Logistics", time zone America/Chicago. Dates are relative to today; the examples assume today is Thursday, October 15, 2026.
+Company "Harbor Logistics", time zone America/Chicago. Dates are relative to today; the examples assume today is Thursday, October 15, 2026. Shift every seed date by the same number of days as today is from October 15, 2026, and load each "Reminders for … sent" note as ReminderSent rows (kind, days_before, the key date) sent on those dates. The acceptance checks quote fixed dates, so run them with the server's clock at Thursday, October 15, 2026, 09:00 Chicago time.
 
 People (emails firstname@harborlogistics.example): Grace Kim (admin, finance lead), Omar Ali (member, sales director), Priya Nair (member, operations manager), Ben Cole (member, IT lead).
 
@@ -181,7 +188,7 @@ Using the Contract Tracker blueprint above, build Phase 1 only.
 
 1. Set up the data model from section 5 exactly, with a real database and private document storage.
 2. Add sign-in with the platform's built-in auth or Google sign-in limited to our company email domain. A signed-in email must match an active Person; anyone else sees "Ask an admin to add you."
-3. Build Contracts, the Contract page with documents, Counterparties, People and Settings (section 9, screens 2 to 4 and 6), with key dates (section 6) shown on each contract, and R1, R5, R6, R8 and R9 on the server.
+3. Build Contracts, the Contract page with documents, Counterparties, People and Settings (section 9, screens 2 to 4 and 6; the Outbox comes with the first emails in Phase 2, and until the Dashboard in Phase 3 the home page is Contracts), with key dates (section 6) shown on each contract, and R1, R5, R6, R8 and R9 on the server.
 4. Load the seed data from section 14, with dates relative to today.
 5. Add a "sign in as" switcher, a "move the clock forward" control and a "reset to seed data" button, all visible only in development.
 
@@ -249,3 +256,73 @@ When you're done, list what you built and anything in the spec you had to interp
 - An approval step before a contract is signed (see the Approval Workflow blueprint).
 - A Slack message with the week's deadlines.
 - Obligations tracking: deliverables and SLAs due under each contract.
+
+## 17. Build notes from our test build
+
+We built this blueprint by sending the four phase prompts above, in order, to an AI builder (Claude, working in Type, building one phase at a time from this spec and the code so far, and listing after each phase what it built and what it had to interpret), then checked every acceptance item in a real browser. Each phase's checks started from Reset to seed data with the server's clock at Thursday, October 15, 2026, 09:00 Chicago time, and ran in order on the same data, as the build plan says. Where a check says something is refused, the person saw the reason on screen and a direct request got an error with nothing changed. Decisions were recorded on screen, the daily job was run with the development clock and Run daily job now, emails were read in the outbox, the calendar feed was fetched and the CSV export was downloaded and parsed.
+
+**Result:** 15 of 15 acceptance checks passed in one final browser run on a fresh database, plus 94 automated tests. The item-by-item results are in [acceptance-results.json](/builds/contract-tracker/acceptance-results.json).
+
+**Gaps the build found, now fixed in this spec:**
+1. The roles table had an Owner role, but Person.role is only admin or member. Owner is now a relationship: a person owns the contracts whose owner_id is theirs, so a member can be an owner.
+2. Nothing said who creates contracts or counterparties. Only admins do.
+3. Owners "edit their contracts", but it was unclear whether that includes the owner and confidential fields. Only admins change those.
+4. Contract numbers were shown (C-001) but not how new ones are made. A new contract gets the next unused number, never reused.
+5. Tags had no format. They are a comma-separated list of free-text tags, and the tag filter matches one whole tag.
+6. The data model had nothing to show a document's file name or size. Document now has the original filename and size in bytes.
+7. Notification had no timestamp to list the outbox by. It now has created_at, and the Outbox lists newest first.
+8. Event had no link to a contract, though the contract page shows its event log. Event now has contract_id.
+9. Nothing said whether the notice deadline day itself is still in time. Notice on the deadline day is on time; "Notice deadline already passed" shows from the next day.
+10. The spec showed both "Expires Mar 1, 2027" and "Expires in 16 days" without saying when each applies. "Expires in N days" is used 31 days out or fewer.
+11. "Each reminder is sent once, on the first run on or after its date" would send the 60-, 30- and 7-day reminders together after a missed run or a late entry. Only the one nearest the key date is sent, and the others are recorded as covered.
+12. Nothing stopped a reminder for a key date that had already passed. It is no longer sent.
+13. "End + renewal_term_months" had no answer from a month-end date such as Jan 31. It uses the last day of the month (Feb 28).
+14. The roll-over didn't say what happens to the decision. It clears the decision, note, notice date and late notice, so the new term needs its own decision.
+15. Section 6 could be read as making every non-renewing contract "ending". Status ending is set only by recording Cancel.
+16. Renew on a contract that doesn't auto-renew had no roll-over to trigger, and Term's "extended" was never defined. Renew is only for auto-renewing contracts; editing the end date later writes an extended term.
+17. "Ask for confirmation" was only a screen rule. The server now refuses a late Cancel unless the request says it was confirmed.
+18. Late notice on a contract with no notice deadline wasn't covered. A contract that doesn't auto-renew is never late.
+19. Cancel didn't say whether the notice date can be in the future or whether the document is required. The date must be today or earlier, and the document is optional.
+20. Undo "before the end date" didn't say whether the end date counts or what it resets. It works up to and including the end date and clears the decision, note, notice date and late notice, with status back to active.
+21. Only Renegotiate said whether reminders continue. They continue for none and renegotiate and stop once Renew or Cancel is recorded.
+22. Nothing said whether a recorded decision can be changed. From none or renegotiate anything can be recorded; after Renew or Cancel only an admin's Undo clears it, and an ended contract takes no decisions.
+23. An auto-renewing contract with no end date wasn't covered. R1 now requires an end date when auto-renew is on.
+24. "A daily job at 08:00" didn't give the time zone, what runs it or who may run it by hand. It runs at 08:00 company time once per date, and admins (or anyone in development) can press Run daily job now.
+25. R5 listed lists, search, dashboard, export and direct requests, but not counterparty pages or calendar feeds. Both now show only the contracts the viewer can see.
+26. A direct request for a confidential contract could have answered "forbidden", which confirms it exists. It now gets "not found" (404).
+27. The dashboard's committed value wasn't named under R5, so Omar's totals could have included the confidential warehouse lease. The figures count only contracts the viewer can see.
+28. "PDFs up to 25 MB" had no test for what a PDF is or what a megabyte is. The type, the "%PDF-" start and the .pdf name are checked; 25 MB is 25 × 1024 × 1024 bytes, refused from the declared size.
+29. "The share of the next 12 months" had no window or day count. The window runs from today to the day before the same date next year, counted in days, rounded to the cent per contract.
+30. R7 didn't say how much of the window an evergreen contract covers. It covers the whole window.
+31. "Counting a roll-over" didn't say how many. Renew counts the next term only.
+32. The Phase 3 Renew check gave no figure to compare. R7 now works the Acme example: $35,836 (109 of 365 days) without a decision, $120,000 with Renew.
+33. R8's "active contract" didn't say whether an ending contract counts. It does.
+34. Search didn't say whether it matches part of a word or how several words combine. It is case-insensitive, matches part of a word, and every word must match.
+35. "In the next 90 days" didn't say whether today and day 90 are included. Both are.
+36. "Contracts expiring" could have included auto-renewing contracts that will simply renew. It lists contracts that will stop: non-renewing ones and ones with Cancel recorded.
+37. "Decisions waiting" and "late notices" weren't defined. Decisions waiting are contracts with a notice deadline in the next 90 days and no decision or renegotiate; late notices are contracts with late_notice that haven't ended.
+38. The calendar feed's token, where people find it and which dates it holds weren't said. Person has a secret calendar_token, the dashboard shows the link, and the feed has all-day events for notice deadlines and for end dates of contracts that will stop.
+39. The Decision recorded email gave only the Cancel subject. Renew and Renegotiate now have their own.
+40. Notification has one to_email, so "admins copied" had no field. Each address gets its own outbox row, and the 7-day reminder is the smallest of notice_reminder_days.
+41. Nothing said what happens when the owner is also an admin. Each person gets one copy.
+42. "Notice deadline in 30 days" didn't say whether the number is the reminder setting or the real count. It is counted from the day the job runs, so a late run says "in 6 days".
+43. The Phase 2 check says "Omar and Grace are emailed" without saying which emails. A late Cancel sends Late notice to the owner and admins and Cancel recorded to the admins.
+44. "Move the clock forward" didn't say by how much, where the offset lives, what reset does or whether moving runs the job. It moves to a chosen later date, is stored with the data, resets to zero, and doesn't run the job.
+45. "The reminders say which weekday it is" didn't say where. The email body names it ("Sunday, Nov 15, 2026"), and the contract page and dashboard show it.
+46. The seed is "relative to today" but notes such as "Reminders for Sep 3 sent" had no rule. Every date shifts by the same number of days, and each note loads as ReminderSent rows.
+47. The checks quote Oct 16, Nov 1 and Dec 16 while the seed is relative to today. The checks now run with the server's clock at Thursday, October 15, 2026, 09:00 Chicago time.
+48. Section 12 began "Admins export contracts", but the Phase 4 check has Omar, a member, exporting. Everyone can export.
+49. A member who owns a confidential contract was left out by section 12 and allowed by R5. The export contains exactly what the person can see.
+50. Nothing said whether the export follows the list's search and filters. It does; with none it is the whole register, ended contracts included.
+51. The CSV had no formats. Dates are YYYY-MM-DD, value in dollars with two decimals, yes or no for flags, the owner's name, and empty cells for missing values.
+52. Phase 1 asked for screen 6, which includes the Outbox, before any email is written. The Outbox comes with the first emails in Phase 2.
+53. The Dashboard is the home page but isn't built until Phase 3. Until then the home page is Contracts.
+
+**What we did not test:**
+- Production sign-in: everyone used the development "sign in as" switcher; built-in or Google sign-in limited to the company domain was never tried with real credentials.
+- Real email delivery: every email was logged in the outbox; no email provider was configured.
+- A real scheduler: the daily job ran only from the development "Run daily job now" button after moving the development clock; the build's in-server 08:00 scheduler was not exercised.
+- Hosting: the checks ran on localhost with SQLite and uploaded PDFs on local disk.
+- The calendar feed in a real calendar app: the .ics file was fetched and read, not subscribed to in Google Calendar or Outlook.
+- Editing an end date, owner reassignment and Undo: covered by the builder's automated tests only, with no acceptance check.
+- Phones beyond one 390-pixel Chromium viewport; no physical phone was used.

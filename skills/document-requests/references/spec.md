@@ -1,4 +1,4 @@
-<!-- Mirrored from https://personalsoftwarefactory.com/blueprints/document-requests . The page has a labelled drawing and build-or-buy notes. Free to copy and adapt for your own team. -->
+<!-- Mirrored from https://personalsoftwarefactory.com/blueprints/document-requests . The page has a labelled drawing, build-or-buy notes and the build-test results. Free to copy and adapt for your own team. -->
 
 # Document Requests
 
@@ -40,7 +40,7 @@ SMS reminders, custom branding per client, identity checks (KYC/AML), integratio
 ## 3. Scope of v1
 
 - One firm. Clients don't have accounts; each request has its own secure link.
-- Files up to 25 MB each, of types PDF, JPG, PNG, HEIC, CSV, XLSX and DOCX, stored in private storage and served only through checked links.
+- Files up to 25 MB each, of types PDF, JPG, PNG, HEIC, CSV, XLSX and DOCX, stored in private storage and served only through checked links. Any other upload is refused with "Files can be up to 25 MB, and PDF, JPG, PNG, HEIC, CSV, XLSX or DOCX."
 - Email through an outbox. If no email provider is configured, emails are logged, not sent.
 
 ## 4. Roles
@@ -51,7 +51,9 @@ SMS reminders, custom branding per client, identity checks (KYC/AML), integratio
 | Staff | Accountants, account managers | Create and send requests, review items, and see the requests they own or are added to. |
 | Client | The client's contact | Through the request link and access code only: answer questions, upload files, read comments, submit. |
 
-A client can see only their own request, never other requests or internal notes. The server enforces every permission.
+A client can see only their own request, never other requests or internal notes. The server enforces every permission: a refused page or action returns status 403 with "You don't have access to this request." and changes nothing.
+
+Only admins create and edit templates; staff read them and create requests from them. The owner or an admin adds watchers, when creating the request or on the Request page.
 
 ## 5. Data model
 
@@ -65,24 +67,25 @@ All IDs are strings. Timestamps in UTC.
 
 **Client**: id, name, contact_name, contact_email.
 
-**Request**: id, number (R-0001), client_id, title, owner_id, watcher_ids, due_on, status: draft | sent | in_progress | submitted | completed | cancelled, sent_at, submitted_at, completed_at, token (random, long), token_revoked, reminders_sent, last_reminded_on.
+**Request**: id, number (R-0001; a new request takes the highest existing number plus one), client_id, title, owner_id, watcher_ids, due_on, status: draft | sent | in_progress | submitted | completed | cancelled, sent_at, submitted_at, completed_at, cancelled_at, token (random, long), token_revoked, reminders_sent, last_reminded_on.
 
 **Item** (copied from the template when the request is created): id, request_id, position, label, help_text, kind, options, required, answer_text, review: empty | answered | accepted | changes_requested, review_comment, updated_at.
 
 **File**: id, item_id, name, size, type, storage_key, uploaded_at, deleted_at.
 
-**AccessCode**: request_id, code_hash, expires_at, used_at. **ClientSession**: request_id, browser_token_hash, created_at.
+**AccessCode**: request_id, code_hash, expires_at, used_at, attempts. **ClientSession**: request_id, browser_token_hash, created_at.
 
 **Event** (append-only) and **Notification** (outbox): id, at, actor, type, data; and id, kind, to_email, subject, body, status: queued | sent | failed | logged, error.
 
 ## 6. Progress and reminders
 
-- An item is **done for the client** when it has an answer or at least one file; **accepted** when staff accept it.
+- An item is **done for the client** when it has an answer or at least one file; **accepted** when staff accept it. An item with changes requested is not done again until the client answers or uploads after the request. Files later removed under retention (R7) still count as provided.
+- A sent request with no required item done shows **Not started** next to its status.
 - **Client progress** = required items done ÷ required items. **Staff progress** = required items accepted ÷ required items.
-- The request becomes **in progress** at the client's first answer, **submitted** when the client presses Submit (allowed only when every required item is done), and **completed** when staff accept every required item.
+- The request becomes **in progress** at the client's first answer, **submitted** when the client presses Submit (allowed only when every required item is done), and **completed** when staff accept every required item, whether or not the client has submitted again after a change request.
 - If staff request changes on an item of a submitted request, the request goes back to **in progress**, and the client is emailed the comment.
 
-**Reminders** (to the client, only while the request is sent or in progress): the first one reminder_first_after_days after sending, then every reminder_every_days, plus one reminder_before_due_days before the due date and one on the due date, never more than one a day and never more than max_reminders in all. Each reminder lists the required items still to do.
+**Reminders** (to the client, only while the request is sent or in progress): the first one reminder_first_after_days after sending, then every reminder_every_days counted from the first (3, 7, 11, 15 ... days after sending), plus one reminder_before_due_days before the due date and one on the due date, never more than one a day and never more than max_reminders in all. A reminder goes only on its scheduled day; days the job did not run are not caught up. Each reminder lists the required items still to do.
 
 ### Worked examples (seed data in section 14; today is Thursday, October 15, 2026)
 
@@ -105,25 +108,25 @@ All IDs are strings. Timestamps in UTC.
 | Accept item | Staff | | | When every required item is accepted, the request is completed and the client is emailed "All done" |
 | Request changes | Staff | | in_progress (if submitted) | Comment required; client emailed |
 | Cancel | Owner or admin | draft, sent, in_progress, submitted | cancelled | Link stops working; client emailed if it had been sent |
-| Resend link | Owner or admin | sent, in_progress | same | Old token revoked, new link emailed |
+| Resend link | Owner or admin | sent, in_progress, submitted | same | Old token revoked, new link emailed (the Sent email again) |
 
 ## 8. Business rules
 
-- **R1. Client access.** The link works only with its token, for a request that isn't cancelled or past retention. On a browser without a client session, the client must enter a 6-digit code emailed to the contact (valid 10 minutes, single use, at most 5 tries, then a new code is needed).
+- **R1. Client access.** The link works only with its token, for a request that isn't cancelled or past retention. On a browser without a client session, the client must enter a 6-digit code emailed to the contact (valid 10 minutes, single use, at most 5 tries, then a new code is needed). The page has an "Email me a code" button; opening the link never sends email by itself. A wrong, revoked, cancelled, draft or past-retention link shows "This link isn't valid".
 - **R2. Files** follow section 3's size and type limits, are stored privately, and are downloaded only by staff who can see the request or by the client through their session.
 - **R3. Progress and statuses** follow section 6 and section 7.
-- **R4. Reminders** follow section 6, run by a daily job at 09:00 that is safe to run twice.
-- **R5. Reviews.** Only staff review; a review comment is required to request changes; every review is kept in the event log.
+- **R4. Reminders** follow section 6, run by a daily job at 09:00 UTC that is safe to run twice. The same job runs retention (R7).
+- **R5. Reviews.** Only staff who can see the request (its owner, watchers and admins) review; a review comment is required to request changes; every review is kept in the event log.
 - **R6. Visibility.** Staff see requests they own or watch; admins see all.
-- **R7. Retention.** Files of completed or cancelled requests are deleted retention_days after completion or cancellation; the owner is emailed 7 days before. Answers and the event log are kept.
-- **R8. Download.** Staff can download all accepted files of a request as a zip, one folder per item.
+- **R7. Retention.** Files of completed or cancelled requests are deleted retention_days after completion or cancellation; the owner is emailed once, 7 days before, and the event log records that warning. Answers and the event log are kept.
+- **R8. Download.** Staff can download all accepted files of a request as a zip, one folder per accepted file item, named with the item's position and label ("02 Credit card statements"). Text answers are not in the zip.
 - **R9. Templates.** Editing a template never changes requests already created from it.
 - **R10. Events.** Every change writes an event; events are never edited or deleted.
 
 ## 9. Screens
 
 1. **Requests** (staff home): by status, with client, title, owner, due date, client progress, staff progress and overdue first.
-2. **Request page** (staff): items with answers, files and review buttons, comments, the timeline, reminders sent, and actions (send, resend link, cancel, download).
+2. **Request page** (staff): items with answers, files and review buttons, comments, the timeline, reminders sent, the client link (for the owner and admins), and actions (send, resend link, cancel, download).
 3. **Client view** (/r/<token>): firm name, title, due date, progress, each item with help text and upload or answer field, staff comments, and Submit.
 4. **Templates**: items with kind, help text and required flag.
 5. **Clients**, **Staff**, **Settings**, **Outbox** (admin).
@@ -135,7 +138,8 @@ All IDs are strings. Timestamps in UTC.
 | Sent | Client contact | "Bluebird Bakery: documents for Year-end 2026 (due Oct 30)" with the link |
 | Access code | Client contact | "Your code for Ledger & Co: 482913" |
 | Reminder (R4) | Client contact | "Reminder: 2 items still needed for Year-end 2026" |
-| Changes requested | Client contact | "Ledger & Co asked about: Bank statements" with the comment |
+| Changes requested | Client contact | "Ledger & Co asked about: Bank statements" (the item label up to its first comma) with the comment |
+| Cancelled (if it had been sent) | Client contact | "Ledger & Co cancelled: Year-end 2026" |
 | Submitted | Owner | "Pine Dental submitted Year-end 2026" |
 | Completed | Client contact | "All done: Year-end 2026" |
 | Retention warning | Owner | "Files for R-0009 will be deleted on Oct 22" |
@@ -144,17 +148,17 @@ Write every email to the outbox first, then send it. With no provider configured
 
 ## 11. Time
 
-All "now" reads go through one function that adds the development clock offset, so reminders, access codes, due dates and retention can be tested by moving the clock.
+All "now" reads go through one function that adds the development clock offset, so reminders, access codes, due dates and retention can be tested by moving the clock. "Today", due dates and the 09:00 job use UTC days. The development clock moves forward by days or minutes (the access-code check needs 11 minutes); the offset is stored with the data, and Reset sets it back to zero.
 
 ## 12. Export
 
-Staff can download a request's accepted files as a zip (R8), and admins can export requests as CSV: number, client, title, owner, status, sent, submitted, completed, due, required items, done, accepted, reminders sent.
+Staff can download a request's accepted files as a zip (R8), and admins can export requests as CSV: number, client, title, owner, status, sent, submitted, completed, due, required items, done, accepted, reminders sent. Done and accepted count required items only (section 6), dates are YYYY-MM-DD, and only admins can export.
 
 ## 13. Edge cases
 
 - A client uploads to the wrong item: they can delete their own files until the item is accepted.
 - The contact person changes: staff update the client's contact email and resend the link; the old link stops working.
-- Two people at the client work on the same request: both use the link and the code goes to the contact; the timeline shows each change.
+- Two people at the client work on the same request: both use the link and the code goes to the contact; the timeline shows each change, labelled by client browser session ("Client (browser 1a2b)").
 - A request's due date passes: it shows Overdue to staff; reminders continue until max_reminders.
 - Storage is full or an upload fails halfway: the client sees "Upload failed, please try again" and nothing partial is saved.
 
@@ -169,14 +173,18 @@ Template "Year-end 2026": Bank statements, January to December (files, required)
 Clients: Bluebird Bakery (Ana Lopez, ana@bluebirdbakery.example), Pine Dental (Dr. Lee Park, office@pinedental.example), Harbor Studio (Jo Harbor, jo@harborstudio.example).
 
 Requests:
-- R-0012 Bluebird Bakery, Year-end 2026, owner Sam, sent Oct 5, due Oct 30, in progress: 5 of 7 required items done (bank statements, credit card statements, payroll summary, mileage, new loans: No), 3 accepted (credit card, payroll, mileage); point-of-sale report and owner's draws not done.
-- R-0013 Pine Dental, Year-end 2026, owner Ivy, sent Oct 12, due Oct 30, not started.
-- R-0011 Harbor Studio, Year-end 2026, owner Sam, submitted Oct 13, all required items done, none reviewed yet.
-- R-0009 Harbor Studio, Q2 receipts, owner Sam, completed Jul 24 with 4 files.
+Template "Q2 receipts": Receipts, April to June (files, required); Anything we should know? (long text, optional).
+
+Each seeded file is a small PDF named after the client and the item (for example bluebird-credit-card-2026.pdf). No request has watchers.
+
+- R-0012 Bluebird Bakery, Year-end 2026, owner Sam, sent Oct 5, due Oct 30, in progress: 5 of 7 required items done (bank statements, credit card statements, payroll summary: one PDF each; mileage "12,400 business miles"; new loans: No), 3 accepted (credit card, payroll, mileage); point-of-sale report and owner's draws not done; 2 reminders sent (Oct 8 and 12).
+- R-0013 Pine Dental, Year-end 2026, owner Ivy, sent Oct 12, due Oct 30, not started, no reminders sent.
+- R-0011 Harbor Studio, Year-end 2026, owner Sam, sent Oct 1, due Oct 30, submitted Oct 13, all required items done (one PDF for each file item; mileage "3,150 business miles"; new loans: No; owner's draws "$24,000"; no loan documents), none reviewed yet; 3 reminders sent (Oct 4, 8 and 12).
+- R-0009 Harbor Studio, Q2 receipts (from that template), owner Sam, sent Jul 1, due Jul 15, submitted Jul 20, completed Jul 24 with 4 accepted files in Receipts, April to June and the answer "Two of the June receipts are for the new oven."
 
 ## 15. Build plan
 
-Send these prompts one at a time after pasting this file. Each phase ends with checks you can run by clicking through the app. Start each phase's checks from a fresh load of the seed (the reset button); checks within a phase run in order on the same data.
+Send these prompts one at a time after pasting this file. Each phase ends with checks you can run by clicking through the app. Start each phase's checks from a fresh load of the seed (the reset button) with the server's clock at Thursday, October 15, 2026, 15:00 UTC; checks within a phase run in order on the same data.
 
 ### Phase 1: Foundation, templates and requests
 
@@ -185,7 +193,7 @@ Using the Document Requests blueprint above, build Phase 1 only.
 
 1. Set up the data model from section 5 exactly, with a real database and private file storage.
 2. Add staff sign-in with the platform's built-in auth or Google sign-in limited to our company email domain; a signed-in email must match an active Staff member, and anyone else sees "Ask the practice manager to add you."
-3. Build Templates, Clients, Requests and the staff Request page (section 9, screens 1, 2, 4 and 5), with create from template, send, cancel and resend link (section 7), R6 and R9, without the client view yet.
+3. Build Templates, Clients, Requests and the staff Request page (section 9, screens 1, 2, 4 and 5), with create from template, send, cancel and resend link (section 7), R6 and R9, without the client view yet. Send, Resend link and Cancel write their section 10 emails to the outbox now.
 4. Load the seed data from section 14, with dates relative to today.
 5. Add a "sign in as" switcher, a "move the clock forward" control and a "reset to seed data" button, all visible only in development.
 
@@ -193,7 +201,7 @@ When you're done, list what you built and anything in the spec you had to interp
 ```
 
 **Acceptance checks**
-- [ ] Requests lists R-0011 as submitted, R-0012 in progress with client progress 5 of 7 and staff progress 3 of 7, and R-0013 sent and not started.
+- [ ] Signed in as Maya, Requests lists R-0011 as submitted, R-0012 in progress with client progress 5 of 7 and staff progress 3 of 7, and R-0013 sent and not started.
 - [ ] Creating a request for Harbor Studio from "Year-end 2026" copies all 8 items; changing an item's label on that request leaves the template unchanged.
 - [ ] Signed in as Ivy, she sees R-0013 but not Sam's requests, and a direct request for R-0012 is refused.
 
@@ -211,7 +219,7 @@ When you're done, list what you built and anything in the spec you had to interp
 **Acceptance checks**
 - [ ] Opening R-0012's link in a new browser asks for a code; the emailed code works once, and a code older than 10 minutes is refused.
 - [ ] As the client, uploading a PDF to the point-of-sale report and answering owner's draws shows "7 of 7 done" and enables Submit; submitting emails Sam.
-- [ ] Uploading a 30 MB file or a .exe is refused with the message in section 6.
+- [ ] As Pine Dental's contact on R-0013 (R-0012 is now submitted), uploading a 30 MB file or a .exe is refused with the message in section 3.
 - [ ] A link with a wrong token shows "This link isn't valid", and R-0012's link stops working after Sam resends the link.
 
 ### Phase 3: Review, reminders and completion
@@ -229,7 +237,7 @@ When you're done, list what you built and anything in the spec you had to interp
 - [ ] On R-0011, Sam requests changes on bank statements with "December is missing": R-0011 goes back to in progress and Jo Harbor is emailed the comment; after the client uploads again and Sam accepts every required item, R-0011 is completed and the client is emailed "All done".
 - [ ] Requesting changes without a comment is refused.
 - [ ] Running the job today sends R-0013's first reminder listing all 7 required items still to do, and running it again sends nothing.
-- [ ] Moving the clock day by day to Oct 30 and running the job each day sends R-0013's reminders on Oct 15, 19, 23, 27, 28 and 30 and no more.
+- [ ] Moving the clock day by day to Oct 30 and running the job each day sends R-0013's reminders on Oct 15, 19, 23, 27, 28 and 30, and carrying on to Nov 5 sends no more.
 
 ### Phase 4: Download, retention and export
 
@@ -253,3 +261,53 @@ When you're done, list what you built and anything in the spec you had to interp
 - Recurring requests (every quarter) created automatically.
 - A virus scan on every upload.
 - Your firm's logo and colors on the client view.
+
+## 17. Build notes from our test build
+
+We built this blueprint by working through the four phase prompts above, in order, as an AI builder (Claude, working in Type; no separate builder session per phase was available, so one session built each phase in turn while reading only this spec and the code so far, and wrote down after each phase what it had built and what it had to interpret), then checked every acceptance item in a real browser. Each phase's checks started from Reset to seed data with the server's clock at Thursday, October 15, 2026, 15:00 UTC, and ran in order on the same data, as the build plan says. Where a check says something is refused, the person saw the reason on screen and a direct request got an error with nothing changed. Clients entered the emailed access code in fresh browsers, files were uploaded through the client view, the daily job was run with the development clock and Run daily job now, emails were read in the outbox, and the zip download and the CSV export were downloaded and opened.
+
+**Result:** 14 of 14 acceptance checks passed in one final browser run on a fresh database, plus 23 automated tests. The item-by-item results are in [acceptance-results.json](/builds/document-requests/acceptance-results.json).
+
+**Gaps the build found, now fixed in this spec:**
+1. The seed gave no values for the answers already in, such as R-0012's mileage or R-0011's owner's draws, or for the seeded files. The seed now gives each answer and says every file is a small PDF named after the client and the item.
+2. R-0011 had no sent or due date, and R-0009 had no template, items or dates other than its completion. R-0011 was sent Oct 1 and is due Oct 30, and R-0009 comes from a "Q2 receipts" template, with its dates, its 4 files and an answer.
+3. The seed didn't say how many reminders R-0012 and R-0011 had already had, which decides when the next one goes. R-0012 has had 2 (Oct 8 and 12), R-0011 3 and R-0013 none.
+4. R7 deletes files a set time after cancellation, but Request had no cancelled_at. It now has one.
+5. The checks call R-0013 "sent and not started", but Not started isn't a status. A sent request with no required item done shows Not started next to its status.
+6. The first Phase 1 check named nobody, and only an admin can see all three requests. It now starts "Signed in as Maya".
+7. Nothing said how a new request is numbered. It takes the highest existing number plus one (R-0014).
+8. Section 4 lists templates under Admin without saying whether staff may edit them. Only admins create and edit templates; staff use them.
+9. Watchers were in the data model with no way to add them. The owner or an admin adds them, when creating the request or on the Request page.
+10. "The server enforces every permission" didn't say what a refusal looks like. It returns status 403 with "You don't have access to this request." and changes nothing.
+11. Phase 1 builds Send, but the client emails were in the Phase 2 prompt. Send, Resend link and Cancel now write their emails to the outbox in Phase 1.
+12. Section 7 emails the client when a sent request is cancelled, but section 10 had no such email, and Resend link's email wasn't named. Cancelling sends "Ledger & Co cancelled: Year-end 2026", and Resend link sends the Sent email again.
+13. R1 didn't say whether opening the link emails a code by itself. The page has an "Email me a code" button, and opening the link never sends email.
+14. R1 allows 5 tries per code, but AccessCode had nowhere to count them. It now has attempts.
+15. The client link was only ever emailed, so staff could not see or check it. The Request page shows it to the owner and admins.
+16. R1 covered wrong and revoked links but not cancelled, draft or past-retention ones. All of them show "This link isn't valid".
+17. Two people at the client share one link and have no accounts, so "the timeline shows each change" didn't say how they are told apart. Each change is labelled with the client's browser session.
+18. The Phase 2 checks submit R-0012 and then have Sam resend its link, but section 7 allowed Resend link only from sent or in progress. It now works on a submitted request too.
+19. Once R-0012 is submitted, the upload-limit check had no request it could run on, and it pointed to "the message in section 6" while the limits are in section 3. The check now names Pine Dental's contact on R-0013, and section 3 holds the message.
+20. "Then every reminder_every_days" didn't say counted from when, and the worked example fits more than one reading. It counts from the first reminder: 3, 7, 11, 15 ... days after sending.
+21. Nothing said whether a day the job didn't run is caught up later. It isn't; a reminder goes only on its scheduled day.
+22. No time zone was given for "today", due dates or the 09:00 job. They use UTC days.
+23. Section 10's changes email shortens "Bank statements, January to December" to "Bank statements" with no rule. The subject uses the item label up to its first comma.
+24. Nothing said whether an item with changes requested still counts as done; if it did, the client could resubmit without changing anything. It isn't done again until the client answers or uploads.
+25. Nothing said whether the client must submit again after a change request before the request can be completed. Accepting every required item completes it either way.
+26. "Only staff review" didn't say which staff. The owner, watchers and admins, the people who can see the request, review it.
+27. The last Phase 3 check's "no more" had no end date. It now carries on to Nov 5.
+28. "One folder per item" didn't say how folders are named or whether text answers go in the zip. Each accepted file item is a folder named with its position and label, and text answers are left out.
+29. R7 named no job and didn't say how often the warning goes. The daily job runs retention, and the warning goes once, recorded in the event log.
+30. Nothing said whether a file item still counts as done after retention deletes its files, which would change old requests' progress. Files removed under retention still count as provided.
+31. The export's done and accepted columns didn't say whether optional items count, and gave no date format. They count required items only, dates are YYYY-MM-DD, and only admins export.
+32. The seed loads relative to today while the checks quote Oct 15, 22, 28 and 30. The checks now run with the server's clock at Thursday, October 15, 2026, 15:00 UTC.
+33. The development clock didn't say whether it moves by minutes, which the 10-minute code check needs, or what Reset does to it. It moves by days or minutes, and Reset sets it back to zero.
+
+**What we did not test:**
+- Production sign-in: everyone used the development "sign in as" switcher; built-in or Google sign-in limited to the company domain was never tried with real credentials.
+- Real email delivery: every email, access codes included, was logged in the outbox; no email provider was configured.
+- A real scheduler: the daily job ran only from the development "Run daily job now" button after moving the development clock; nothing called it at 09:00.
+- Hosting and storage: the checks ran on localhost with SQLite and files on local disk; a full disk or an upload that fails halfway was not simulated.
+- File contents: uploads were checked by size and extension only; nothing inspected what was inside a file, and no virus scan ran.
+- The five-try limit on access codes, a client deleting their own file, and Cancel: built, but not covered by an acceptance check or a unit test.
+- Phones beyond one 390-pixel Chromium viewport; no physical phone was used.

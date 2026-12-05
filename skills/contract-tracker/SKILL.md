@@ -1,11 +1,11 @@
 ---
 name: contract-tracker
-description: "Build a self-hosted Contract Tracker, a lightweight ContractSafe alternative for finance teams of 5 to 200 people, from a complete blueprint (build test pending) with data model, business rules, seed data, phased build prompts and acceptance checks. Use when someone wants to build their own Contract Tracker, replace ContractSafe with an internal tool, or says: 'We found out the contract had renewed for another year when the invoice arrived.'"
+description: "Build a self-hosted Contract Tracker, a lightweight ContractSafe alternative for finance teams of 5 to 200 people, from a build-tested blueprint (15/15 acceptance checks passed) with data model, business rules, seed data, phased build prompts and acceptance checks. Use when someone wants to build their own Contract Tracker, replace ContractSafe with an internal tool, or says: 'We found out the contract had renewed for another year when the invoice arrived.'"
 license: MIT
 metadata:
   author: Personal Software Factory
   source: https://personalsoftwarefactory.com/blueprints/contract-tracker
-  status: "Full spec; build test pending"
+  status: "Build-tested 2026-12-04, 15/15 acceptance checks passed"
 ---
 
 # Contract Tracker
@@ -14,7 +14,7 @@ metadata:
 
 A complete, build-ready blueprint for an internal contract tracker that a finance team of 5 to 200 people can run instead of paying per seat for ContractSafe, contracts in shared folders, renewals discovered on the invoice. The full spec is in [references/spec.md](references/spec.md): the problem, what the paid product actually does (checked on the vendor's own pages), what v1 keeps and leaves out, roles, data model, business rules, screens, edge cases, seed data, a four-phase build plan with acceptance checks, and build notes.
 
-This is a full spec that has not yet been build-tested end to end. Expect a few ambiguities; record each one as a spec gap (step 5).
+This spec was build-tested: an AI builder followed the phase prompts and every acceptance check was run in a real browser (Build-tested 2026-12-04, 15/15 acceptance checks passed). Gaps the test exposed are already fixed in the spec. Read section 15 for what was not tested (typically production sign-in, real email delivery and hosting).
 
 ## When to use
 
