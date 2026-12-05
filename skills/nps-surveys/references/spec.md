@@ -1,4 +1,4 @@
-<!-- Mirrored from https://personalsoftwarefactory.com/blueprints/nps-surveys . The page has a labelled drawing and build-or-buy notes. Free to copy and adapt for your own team. -->
+<!-- Mirrored from https://personalsoftwarefactory.com/blueprints/nps-surveys . The page has a labelled drawing, build-or-buy notes and the build-test results. Free to copy and adapt for your own team. -->
 
 # NPS Surveys
 
@@ -38,7 +38,7 @@ In-app and SMS surveys, website pop-ups, CSAT and CES question types, AI theme d
 
 ## 3. Scope of v1
 
-- One company, one survey ("How likely are you to recommend Tally to a friend or colleague?"), one follow-up question ("What's the main reason for your score?"), both editable in Settings.
+- One company, one survey ("How likely are you to recommend Tally to a friend or colleague?"), one follow-up question ("What's the main reason for your score?"), both editable in Settings. The email subject names the product (product_name in Settings, "Tally" in the seed), not the company.
 - Customers are contacts with an email, a company, a plan and an account owner; contacts are imported by CSV.
 - Email through an outbox. If no email provider is configured, emails are logged, not sent. A sending switch in Settings (off by default) keeps a new install from emailing customers.
 
@@ -50,33 +50,35 @@ In-app and SMS surveys, website pop-ups, CSAT and CES question types, AI theme d
 | Member | Account managers, support | Read every response and report; handle follow-ups assigned to them; tag comments. |
 | Customer | No account | Answer through the links in the survey email; unsubscribe. |
 
+Members can also view Contacts and each contact's survey history, but only admins edit or import contacts, see the Send screen and the Outbox, run the job, create or rename tags, and export. Members and admins can apply and remove tags on any response.
+
 The server enforces every permission.
 
 ## 5. Data model
 
 All IDs are strings. Timestamps in UTC.
 
-**Settings** (one row): company_name, from_name, from_email, question, follow_up_question, send_time (10:00), daily_send_limit (100), throttle_days (90), company_domain (internal addresses are never surveyed), sending_enabled (false), time_zone.
+**Settings** (one row): company_name, from_name, from_email, question, follow_up_question, send_time (10:00), daily_send_limit (100), throttle_days (90), company_domain (internal addresses are never surveyed), sending_enabled (false), time_zone, product_name (used in the survey subject).
 
 **Person**: id, name, email, role: admin | member, active.
 
-**Contact**: id, email (unique, lowercase), name, company, plan, account_owner_id, created_at, unsubscribed_at, last_surveyed_at.
+**Contact**: id, email (unique, lowercase), name, company, plan, account_owner_id, created_at, unsubscribed_at, unsubscribe_reason (for example "bounced"), last_surveyed_at.
 
 **SurveySend**: id, contact_id, token (random, unique), sent_on, status: queued | sent | failed | held.
 
-**Response**: id, send_id, contact_id, plan and account_owner_id (copied from the contact at the first click), score (0 to 10), category: promoter | passive | detractor, comment, first_clicked_at, last_changed_at, tags.
+**Response**: id, send_id, contact_id, plan and account_owner_id (copied from the contact at the first click), score (0 to 10), category: promoter | passive | detractor, comment, first_clicked_at, last_changed_at, tags (a list of Tag ids, so renaming a tag keeps it on its responses).
 
 **FollowUp**: id, response_id, owner_id, status: open | contacted | resolved | no_reply | cancelled, due_on, notes (append-only list of { at, by, text }).
 
 **Tag**: id, name (unique).
 
-**Event** (append-only) and **Notification** (outbox): id, at, actor, type, data; and id, kind, to_email, subject, body, status: queued | sent | failed | logged | held, error.
+**Event** (append-only) and **Notification** (outbox): id, at, actor, type, data; and id, kind, to_email, subject, body, headers (such as List-Unsubscribe), status: queued | sent | failed | logged | held, error.
 
 ## 6. Scoring
 
 - **Categories:** 9 and 10 are promoters, 7 and 8 passives, 0 to 6 detractors.
 - **NPS** for a set of responses = (promoters − detractors) ÷ all responses × 100, rounded to the nearest whole number, shown with the number of responses. With no responses, show "No responses".
-- **Response rate** for a month = responses to surveys sent that month ÷ surveys sent that month.
+- **Response rate** for a month = responses to surveys sent that month ÷ surveys sent that month. Sends with status sent or held count; queued and failed sends do not.
 - A response belongs to the month and segment of its first click.
 
 ### Worked examples (seed data in section 14)
@@ -95,12 +97,17 @@ September's response rate: 40 responses to 100 surveys sent = 40%.
 **Daily send** at send_time on weekdays, when sending_enabled is on (otherwise the emails are held in the outbox):
 1. Contacts are due if they are not unsubscribed, their email isn't on company_domain, and they have never been surveyed or were last surveyed more than throttle_days ago.
 2. Send to at most daily_send_limit due contacts, those never surveyed first, then the longest ago; set last_surveyed_at.
+3. The daily send happens once per date in the company time zone: the first job run on a weekday at or after send_time sends, and later runs that day add nothing (record each day's send as an event). The throttle alone is not enough, because a second run would survey the next due contacts.
+
+Held surveys count as sent for the throttle: last_surveyed_at is set and their links work, but held emails are never released later; turning the switch on applies from the next daily send. When no email provider is configured, the email is logged and the send's status is sent.
+
+The admin **Send** screen shows how many contacts are due and lists, in send order, the contacts the next send goes to (never more than daily_send_limit), with a **Run job now** button that runs exactly what the scheduled job runs, so it sends nothing before send_time or at weekends.
 
 **The email** asks the question with eleven links, 0 to 10, each carrying the send's token and the score, plus an unsubscribe link.
 
-**Answering:** clicking a score records it (first_clicked_at) and opens a page with the follow-up question and a comment box. Clicking another score in the same email within 24 hours of the first click changes the score; after 24 hours the links show "Thanks, we already have your answer." and nothing changes.
+**Answering:** clicking a score records it (first_clicked_at) and opens a page with the follow-up question and a comment box. The score is recorded when the link is opened, with no second click. Clicking another score in the same email within 24 hours of the first click changes the score, and the comment can be saved or changed within the same 24 hours; after 24 hours every link, including the score already chosen, shows "Thanks, we already have your answer." and nothing changes.
 
-**Unsubscribe** works in one click and sets unsubscribed_at; that contact is never surveyed again.
+**Unsubscribe** works in one click and sets unsubscribed_at; that contact is never surveyed again. Opening the unsubscribe link unsubscribes (GET), and a POST to the same link does too, for mail clients that use List-Unsubscribe-Post.
 
 ## 8. Business rules
 
@@ -108,22 +115,22 @@ September's response rate: 40 responses to 100 surveys sent = 40%.
 - **R2. Categories and NPS** are calculated as in section 6, the same way on every screen, in emails and in exports.
 - **R3. Throttle.** No contact is surveyed more than once in throttle_days, internal addresses are never surveyed, and unsubscribed contacts never again.
 - **R4. Sending** follows section 7 and is safe to run twice on the same day.
-- **R5. Follow-ups.** Every detractor response creates a follow-up assigned to the contact's account owner (or the admin if there is none), due 2 business days later, and emails the owner at once. If the score changes to 7 or more, the follow-up is cancelled; if it changes back, it reopens.
-- **R6. Closing the loop.** A follow-up moves to contacted, resolved or no reply with a note. Notes are never edited or deleted.
+- **R5. Follow-ups.** Every detractor response creates a follow-up assigned to the contact's account owner (or, if there is none or they are inactive, the first active admin by name), due 2 business days after the date of the first click in the company time zone, and emails the owner at once. If the score changes to 7 or more, an open or contacted follow-up is cancelled (one already resolved or marked no reply keeps its status); if the score changes back, it reopens with its original due date and no second email.
+- **R6. Closing the loop.** A follow-up moves to contacted, resolved or no reply with a note; the note is required for every change. Open, contacted, resolved and no reply can each move to contacted, resolved or no reply. Only the system sets cancelled, and a cancelled follow-up can't be updated. Only the follow-up's owner or an admin can change it. Notes are never edited or deleted.
 - **R7. Tags.** Comments can have any number of tags; theme counts for a period count responses per tag.
-- **R8. Imports** of contacts upsert by email, never delete, and show a preview: new, updated, unchanged and errors.
+- **R8. Imports** of contacts upsert by email, never delete, and show a preview: new, updated, unchanged and errors. A row is an error if its email is invalid or repeated in the file, its name is missing, or its account_owner_email isn't an active Person. Applying the import saves the valid rows and skips the errors.
 - **R9. Privacy.** Response pages show only the question and the customer's own answer; every survey email has a one-click unsubscribe link and a List-Unsubscribe header.
 - **R10. Events.** Every change writes an event; events are never edited or deleted.
 
 ## 9. Screens
 
 1. **Dashboard**: NPS for this month and last, with response counts and rate; a 6-month trend; the split of promoters, passives and detractors; open follow-ups.
-2. **Responses**: newest first, filters by category, month, plan, owner and tag; each with score, comment, contact, follow-up status and tags.
+2. **Responses**: newest first, filters by category, month, plan, owner and tag; above the list, the NPS, response count and promoter/passive/detractor split of the filtered set, and the theme counts (responses per tag) for it; each response with score, comment, contact, follow-up status with its latest note, and tags.
 3. **Follow-ups**: mine first, then all; due date, status, notes.
-4. **Contacts** with Import (preview), and each contact's survey and response history.
-5. **Reports**: NPS by month and by segment (plan, account owner), theme counts by month, response rate; CSV export.
+4. **Contacts** with Import (preview), and each contact's survey and response history. On a contact's page an admin can edit the name, company, plan and account owner.
+5. **Reports**: NPS by month for the last 12 months with responses, surveys sent and response rate; a month picker (default last month) with NPS by plan and by account owner for that month, each with a total row; theme counts by month for the last 6 months; CSV export of the picked month.
 6. **Public pages**: the score and comment page (/s/<token>/<score>), and the unsubscribe page.
-7. **Settings**, **Tags**, **People**, **Outbox** (admin).
+7. **Settings**, **Tags** (with all-time counts), **People**, **Outbox** (admin).
 
 ## 10. Notifications
 
@@ -133,7 +140,9 @@ September's response rate: 40 responses to 100 surveys sent = 40%.
 | Detractor response | The account owner | "Ana Lopez (Acme Books) scored 3: follow up by Mon Oct 19" |
 | Monday 09:00 | Admins | "NPS last week: 30 (10 responses), 2 follow-ups overdue" |
 
-Write every email to the outbox first, then send it. A job (protected by a CRON_SECRET header) runs every 15 minutes for the daily send and the Monday digest, and is safe to run twice.
+Write every email to the outbox first, then send it. The sending switch holds customer surveys only; detractor alerts and the digest go to staff whether it is on or off. A job (protected by a CRON_SECRET header) runs every 15 minutes for the daily send and the Monday digest, and is safe to run twice.
+
+The digest goes on the first job run on a Monday at or after 09:00 company time, once per Monday, to every active admin. "Last week" is the previous Monday to Sunday by first click. A follow-up is overdue when it is open or contacted and its due date is before today (due today is not overdue). The body gives last week's NPS with its counts and lists each overdue follow-up with the customer, score, owner and due date.
 
 ## 11. Time
 
@@ -151,7 +160,7 @@ ben@bluebird.example,Ben Cole,Bluebird Ltd,Pro,priya@tallyco.example
 broken-email,No Name,Nowhere,Starter,omar@tallyco.example
 ```
 
-Response export (CSV): date, contact, company, plan, owner, score, category, comment, tags, follow-up status.
+Response export (CSV): date, contact, company, plan, owner, score, category, comment, tags, follow-up status. The date is the first click's date in the company time zone, contact is "Name <email>", plan and owner are the ones copied at the first click, and tags are joined with "; ". From Reports the export holds the picked month; from Responses it holds the current filters.
 
 ## 13. Edge cases
 
@@ -163,17 +172,17 @@ Response export (CSV): date, contact, company, plan, owner, score, category, com
 
 ## 14. Seed data
 
-Company "Tally & Co", bookkeeping software; company_domain tallyco.example; time zone America/New_York; sending switch off. Dates are relative to today; the examples assume today is Thursday, October 15, 2026.
+Company "Tally & Co", bookkeeping software (product_name "Tally"); company_domain tallyco.example; time zone America/New_York; sending switch off. Dates are relative to today; the examples assume today is Thursday, October 15, 2026. The checks quote that calendar (September, October, Mon Oct 19), so run them with the server's clock starting at Thursday, October 15, 2026, 10:00 New York time.
 
 People (emails firstname@tallyco.example): Grace Kim (admin, customer experience lead), Omar Ali and Priya Nair (members, account managers).
 
-Contacts: 300 customers on the Pro or Starter plan, split between Omar and Priya. Named ones used in the checks:
+Contacts: 300 customers on the Pro or Starter plan, split between Omar and Priya, including the four named below. Besides the 130 surveyed in September and October, 60 were never surveyed, 30 were last surveyed 120 to 200 days ago and 76 were last surveyed 91 to 94 days ago. That makes 167 due today, so the daily limit of 100 applies, and Ana (95 days) is within the first 100. Named ones used in the checks:
 - ana@acmebooks.example, Ana Lopez, Acme Books, Pro, owner Omar, last surveyed 95 days ago.
 - ben@bluebird.example, Ben Cole, Bluebird Ltd, Starter, owner Priya, last surveyed 60 days ago.
 - cara@pinelabs.example, Cara Diaz, Pine Labs, Pro, owner Omar, unsubscribed.
 - dev@tallyco.example, Dev Shah, Tally & Co (an employee's test account), Pro, never surveyed.
 
-Survey history: in September, 100 surveys were sent and 40 answered: Pro 13 promoters, 4 passives, 3 detractors; Starter 9 promoters, 6 passives, 5 detractors. In October so far, 12 answered: 6 promoters, 3 passives, 3 detractors. Detractor follow-ups exist for all of them; the September ones are resolved, and October's three are open, one of them overdue. In September, comments are tagged Export (5), Pricing (4) and Bank feeds (3); in October, one comment is tagged Pricing and none Export.
+Survey history: in September, 100 surveys were sent and 40 answered: Pro 13 promoters, 4 passives, 3 detractors; Starter 9 promoters, 6 passives, 5 detractors. In October so far, 30 surveys were sent and 12 answered: 6 promoters, 3 passives, 3 detractors. Detractor follow-ups exist for all of them; the September ones are resolved, and October's three are open: Priya's from a response on Thursday, October 8 (due Mon Oct 12, so overdue), and two from responses this morning, one Omar's and one Priya's (both due Mon Oct 19). In September, comments are tagged Export (5), Pricing (4) and Bank feeds (3); in October, one comment is tagged Pricing and none Export.
 
 ## 15. Build plan
 
@@ -257,3 +266,59 @@ When you're done, list what you built and anything in the spec you had to interp
 - Merge contacts that are the same person.
 - Send detractor alerts to a Slack channel.
 - AI suggestions for tags, reviewed by a person before saving.
+
+## 17. Build notes from our test build
+
+We built this blueprint by sending the four phase prompts above, in order, to an AI builder (Claude, working in Type; no separate builder session was available in this run, so the same session built each phase in a fresh folder, reading only this spec and the code so far, and listed what it had to interpret after each phase), then checked every acceptance item in a real browser. Each phase's checks started from Reset to seed data with the server's clock at Thursday, October 15, 2026, 10:00 New York time, and ran in order on the same data, as the build plan says. Where a check says something is refused, the person saw no way to do it on screen and a direct request got an error with nothing changed. Survey links were opened from the emails in the outbox, the job was run with the development clock and Run job now, and the CSV export was downloaded and parsed.
+
+**Result:** 17 of 17 acceptance checks passed in one final browser run on a fresh database, plus 91 automated tests. The item-by-item results are in [acceptance-results.json](/builds/nps-surveys/acceptance-results.json).
+
+**Gaps the build found, now fixed in this spec:**
+1. The seed loaded relative to today while the checks quote September, October and Mon Oct 19. The checks now run with the server's clock starting at Thursday, October 15, 2026, 10:00 New York time.
+2. The seed gave September's sends but not October's, so October's response rate had no denominator. In October so far, 30 surveys were sent.
+3. A Phase 1 check reads Pro's NPS after filtering, but the Responses screen listed only filters and rows. It now shows the NPS, count and split of the filtered set above the list.
+4. The seed said only that one of October's three open follow-ups was overdue. It now gives each one's date and owner, which also fixes which follow-up Omar resolves and that the Monday digest has exactly one overdue.
+5. Nothing said how the other customers were last surveyed, so Ana could fall outside the first 100 of the send preview. The seed now gives the counts: 167 are due today and Ana is within the first 100.
+6. The response rate didn't say which sends count. Sent and held sends count; queued and failed sends do not.
+7. Response.tags had no stated form. It is a list of Tag ids, so renaming a tag keeps it on its responses.
+8. A Phase 4 check changes a contact's plan, but no screen edited a contact. An admin can now edit a contact's name, company, plan and owner on the contact's page.
+9. R8 showed an import preview but not whether an import with errors can be applied. Applying saves the valid rows and skips the errors.
+10. An import row with an unknown or inactive account owner wasn't covered. It is an error, with the other error cases now listed.
+11. Section 4 gave members responses and reports but said nothing about Contacts. Members can view contacts and their history; only admins edit or import.
+12. Section 13 unsubscribes a bouncing contact "with the reason" bounced, but Contact had no reason field. Contact now has unsubscribe_reason.
+13. The send preview didn't say whether it lists everyone due or only the next send. It shows how many are due and lists, in send order, the next send's contacts.
+14. Nothing said whether held surveys count as surveyed or are released later. They count for the throttle and are never released; turning the switch on applies from the next daily send.
+15. R4 made the send safe to run twice, but the throttle alone would let a second run survey the next due contacts. The send now happens once per company-time date, recorded as an event.
+16. Run job now could have forced a send at any hour. It runs exactly what the scheduled job runs, so it sends nothing before send_time or at weekends.
+17. The survey subject names Tally, but Settings had only company_name, "Tally & Co". Settings now has product_name.
+18. R9 requires a List-Unsubscribe header, but Notification had no field for headers. It now has one.
+19. "Clicking a score records it" didn't say whether opening the link is enough. The score is recorded when the link is opened, with no second click.
+20. Nothing said whether the comment can be changed later. It can be saved or changed within the same 24 hours as the score.
+21. After 24 hours, it was unclear whether the score already chosen still opens the comment page. Every link, that one included, shows the thanks message.
+22. One-click unsubscribe didn't say which HTTP method. Opening the link unsubscribes, and a POST works too for mail clients that use List-Unsubscribe-Post.
+23. Section 4 didn't say who sees the send preview, the Outbox or runs the job. Only admins do.
+24. A send's status when the email is only logged wasn't covered. It is sent.
+25. R5 assigns to "the admin" when there is no owner, though there can be several admins. It is the first active admin by name, also when the owner is inactive.
+26. Nothing said whether a reopened follow-up gets a new due date or a second alert. It keeps its due date and no second email is sent.
+27. R5 didn't say what a rising score does to a follow-up already resolved or marked no reply. Only open or contacted follow-ups are cancelled.
+28. R6 didn't say whether every change needs a note, which moves are allowed, or who may make them. A note is always required, only the owner or an admin can update, and a cancelled follow-up can't be updated.
+29. A Phase 3 check reads theme counts, but the only screen with them was Reports in Phase 4. Responses now shows theme counts for the filtered set.
+30. Members "tag comments" while Tags was an admin screen. Admins create and rename tags; members and admins apply and remove them.
+31. The sending switch didn't say whether it holds staff emails. It holds customer surveys only; detractor alerts and the digest go either way.
+32. "Last week" in the digest wasn't defined. It is the previous Monday to Sunday by first click.
+33. The digest didn't say what happens if the job runs late or twice on a Monday. It goes on the first run at or after 09:00 company time, once per Monday.
+34. Nothing defined overdue. A follow-up is overdue when it is open or contacted and its due date is before today.
+35. Section 10 gave the digest's subject but not its body. The body gives last week's NPS with counts and each overdue follow-up.
+36. Reports had segments by plan and owner but no period. A month picker, defaulting to last month, now chooses it.
+37. "By month" didn't say how many months. Reports show 12 months of NPS and 6 of theme counts.
+38. Members read every report, but export was listed only for admins. Export is admin-only.
+39. The export's columns had no format. The date, contact and tags columns are now defined.
+40. Nothing said which responses an export contains. From Reports it is the picked month; from Responses, the current filters.
+
+**What we did not test:**
+- Production sign-in: everyone used the development "sign in as" switcher; built-in or Google sign-in limited to the company domain was never tried with real credentials.
+- Real email delivery: every email was held or logged in the outbox; no email provider was configured, so bounces were never exercised.
+- A real scheduler: the job ran only from the development Run job now button after moving the development clock; no cron called the protected endpoint.
+- Hosting: the checks ran on localhost with SQLite.
+- Email clients: the List-Unsubscribe header was checked in the outbox, not in a real mail client.
+- Phones beyond one 390-pixel Chromium viewport; no physical phone was used.

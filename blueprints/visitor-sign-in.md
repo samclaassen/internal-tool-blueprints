@@ -1,4 +1,4 @@
-<!-- Mirrored from https://personalsoftwarefactory.com/blueprints/visitor-sign-in . The page has a labelled drawing and build-or-buy notes. Free to copy and adapt for your own team. -->
+<!-- Mirrored from https://personalsoftwarefactory.com/blueprints/visitor-sign-in . The page has a labelled drawing, build-or-buy notes and the build-test results. Free to copy and adapt for your own team. -->
 
 # Visitor Sign-In
 
@@ -42,7 +42,7 @@ ID scanning, visitor photos, blocklist screening, access control and Wi-Fi integ
 
 - One office, one time zone (Settings).
 - The reception tablet opens the kiosk screen in a full-screen browser, signed in as a kiosk device that can only use the kiosk.
-- Badges print through the browser's print dialog, with a CSS page size matching the label printer (Settings; default 62 × 100 mm). Make the label printer the tablet's default printer.
+- Badges print through the browser's print dialog, with a CSS page size matching the label printer (Settings; default 62 × 100 mm, written width × height, so the badge is portrait: 62 mm wide and 100 mm tall). Make the label printer the tablet's default printer.
 - Email through an outbox. If no email provider is configured, emails are logged, not sent. The optional Slack message uses an incoming webhook URL kept as a secret.
 - Privacy: ask only for what each visit type needs, show a short privacy notice on the kiosk, and delete visitor details after retention_days (R7).
 
@@ -61,7 +61,7 @@ The server enforces every permission here (R8, R9).
 
 All IDs are strings. Timestamps in UTC.
 
-**Settings** (one row): office_name, address, time_zone, retention_days (default 90), auto_sign_out_time (default 19:00), privacy_notice, reception_email, badge_size (default 62 × 100 mm), slack_webhook_url (optional, secret).
+**Settings** (one row): office_name, address, time_zone, retention_days (default 90), auto_sign_out_time (default 19:00), privacy_notice, reception_email, badge_size (default 62 × 100 mm, width × height), slack_webhook_url (optional, secret).
 
 **Person** (staff): id, name, email (unique, lowercase), role: admin | staff, active.
 
@@ -84,10 +84,10 @@ All IDs are strings. Timestamps in UTC.
 
 On the kiosk:
 1. Welcome: "Sign in", "I have an invite", "Sign out".
-2. Visit type, then name, email (optional except for invites), company (if the type asks for it) and host (type-ahead over active staff, if the type needs a host).
-3. If the type has a document, show its active version and ask the visitor to type their full name to sign, unless this email signed the same version within re_sign_after_days (R3).
+2. Visit type, then email first (optional except for invites), so a returning visitor's name and company can be filled in, then name, company (if the type asks for it; optional even then) and host (type-ahead over active staff, if the type needs a host). For a delivery, the name is the driver's and the company is the carrier's.
+3. If the type has a document, show its active version and ask the visitor to type their full name to sign (it must match the name they gave, ignoring case and extra spaces; anything else is refused), unless this email signed the same version within re_sign_after_days (R3).
 4. The privacy notice, with "Sign in".
-5. "Welcome, Ana. Raj Patel has been told you're here." The badge prints if the type prints badges.
+5. "Welcome, Ana. Raj Patel has been told you're here." For a type without a host it says "Reception has been told you're here." The badge prints if the type prints badges.
 
 A visitor email that matches an earlier visit (within retention) pre-fills name and company.
 
@@ -109,9 +109,9 @@ A visitor email that matches an earlier visit (within retention) pre-fills name 
 |---|---|---|
 | Invite | Staff | Invite email to the visitor with date, time, address, host and a QR code of the invite code |
 | Cancel invite | The host or an admin | Status cancelled; the visitor is emailed |
-| Use invite | Kiosk | Valid only on the expected date in the office time zone; status arrived; the visit links the invite |
+| Use invite | Kiosk | Valid only on the expected date in the office time zone; status arrived; the visit links the invite. The visit type and host come from the invite; the visitor can correct the pre-filled name, email and company |
 | Sign out at the kiosk | Visitor | By typing their name and choosing from today's matches, or by scanning their badge |
-| Sign out | The host or an admin | From the on-site list |
+| Sign out | The host or an admin | From the on-site list. The method is host when the visitor's host signs them out (even if the host is an admin) and admin when an admin signs out someone else's visitor |
 | Automatic sign-out | Job | At auto_sign_out_time, everyone still signed in; unused invites for today become no_show |
 
 A visit can be signed out only once.
@@ -121,12 +121,12 @@ A visit can be signed out only once.
 - **R1. Required details.** A visit needs a name (2 to 80 characters), a visit type, and a host if the type requires one; the email must be valid when given. The server refuses anything else.
 - **R2. Documents** are versioned. Publishing an edit creates a new version and makes it active; old versions are never changed. A signature stores the document, version, typed name and time, and the visit page shows exactly the text that was signed.
 - **R3. Signing again.** A visitor signs a document again only if they have no signature of its active version within re_sign_after_days, looked up by email. Without an email, they always sign.
-- **R4. Notifications.** Each sign-in emails the host once ("Ana Ruiz from Bluebird is here to see you."); types without a host email reception_email; the Slack message goes to the reception channel if configured. A failed notification never blocks the sign-in.
+- **R4. Notifications.** Each sign-in emails the host once ("Ana Ruiz from Bluebird is here to see you."); types without a host email reception_email with the same subject; the Slack message goes to the reception channel if configured. A failed notification never blocks the sign-in.
 - **R5. Invites.** An invite code works once, on the expected date only.
-- **R6. Sign-out** happens once per visit and records the method; automatic sign-out runs at auto_sign_out_time.
-- **R7. Retention.** Every night, visits signed out more than retention_days ago are anonymised: name becomes "Visitor", and email, company and signature typed names are cleared; the date, visit type and host stay for counts. An admin can anonymise all of one visitor's visits at once on request, by email.
-- **R8. Kiosk device.** It can create visits, use invites and sign visits out, and look up a returning visitor's name and company by exact email. It cannot read the log, invites or anything else.
-- **R9. Visibility.** Staff see the on-site list (names, hosts, times) and their own visitors and invites. Admins see everything.
+- **R6. Sign-out** happens once per visit and records the method; automatic sign-out runs at auto_sign_out_time, and its signed_out_at is auto_sign_out_time on the day of the visit, not the moment the 15-minute job happened to run.
+- **R7. Retention.** Every night, visits signed out more than retention_days ago are anonymised: name becomes "Visitor", and email, company and signature typed names are cleared; the date, visit type and host stay for counts. Invites and outbox emails older than retention_days are anonymised or blanked the same night, since they hold names and emails too. An admin can anonymise all of one visitor's visits, signatures, invites and outbox emails at once on request, by email; a visit still on site is anonymised too but stays on On site now and the Evacuation list as "Visitor" with its host and sign-in time, so the head count stays right. The event for this records who did it and how many records changed, not the email.
+- **R8. Kiosk device.** It can create visits, use invites and sign visits out, and look up a returning visitor's name and company by exact email. To do that it may also read active staff names (for the host type-ahead), one invite by its code, and today's on-site visitors matching a typed name, with company and sign-in time (for signing out). It cannot read the log, the invite list or anything else.
+- **R9. Visibility.** Staff see the on-site list (names, companies, hosts, times) and their own visitors and invites, including the Visitor log limited to visits they host. Admins see everything.
 - **R10. Events.** Every change writes an event; events and signatures are never edited or deleted (anonymising clears names but keeps the rows).
 
 ## 9. Screens
@@ -134,8 +134,8 @@ A visit can be signed out only once.
 1. **Kiosk** (tablet, large touch targets): welcome, the sign-in steps in section 6, scan invite (camera, with a typed-code fallback), sign out, and a 30-second timeout back to the welcome screen.
 2. **On site now** (staff home): who is in the building, with company, host and time; sign-out buttons for your own visitors (all, for admins); an Evacuation list print view.
 3. **My visitors and invites** (staff): upcoming invites, today's and past visits of mine; New invite.
-4. **Visitor log** (admins): search by name, company or host, date range, visit type; each visit with its signature; CSV export.
-5. **Visit types**, **Documents** (with versions), **Staff directory**, **Devices**, **Settings**, **Outbox** (admins).
+4. **Visitor log** (admins see every visit; staff see only the visits they host): search by name, company or host, date range, visit type; each visit with its signature; CSV export (admins). It opens on the last 7 days, newest first. An admin's visit page also shows the visit's badge code.
+5. **Visit types**, **Documents** (with versions), **Staff directory**, **Devices**, **Settings**, **Outbox**, **Events** (the append-only event log, newest first) (admins).
 6. **Badge** print view: visitor name, company, host, date and a QR code of the badge code, at badge_size.
 
 ## 10. Notifications
@@ -143,11 +143,11 @@ A visit can be signed out only once.
 | Trigger | Recipient | Subject |
 |---|---|---|
 | Visitor signs in | Host, or reception_email for types without a host | "Ana Ruiz from Bluebird is here to see you" |
-| Invite created | Visitor | "Your visit to Harbor & Pine on Thu Oct 15 at 14:00" (with QR code) |
+| Invite created | Visitor | "Your visit to Harbor & Pine Architects on Thu Oct 15 at 14:00", using the full office_name (with QR code) |
 | Invite cancelled | Visitor | "Your visit on Oct 15 has been cancelled" |
-| Visitor signed out automatically | Host | "Omar Haddad was signed out automatically at 19:00" |
+| Visitor signed out automatically | Host, or reception_email for types without a host | "Omar Haddad was signed out automatically at 19:00" |
 
-Write every email to the outbox first, then send it. With no provider configured, set status logged. A job (protected by a CRON_SECRET header) runs every 15 minutes for automatic sign-out and once a night for retention, and is safe to run twice.
+Write every email to the outbox first, then send it. With no provider configured, set status logged. A job (protected by a CRON_SECRET header) runs every 15 minutes for automatic sign-out and once a night for retention, and is safe to run twice: a run that changes nothing writes no event and sends no email.
 
 ## 11. Time
 
@@ -155,7 +155,7 @@ All "now" reads go through one function that adds the development clock offset, 
 
 ## 12. Export
 
-CSV for a date range, one row per visit: date, signed in, signed out, method, visitor name, company, email, visit type, host, document and version signed. Anonymised visits export as "Visitor" with empty personal fields.
+CSV for a date range, one row per visit: date, signed in, signed out, method, visitor name, company, email, visit type, host, document and version signed. Dates are YYYY-MM-DD and times HH:MM in the office time zone; a signed document is written "Mutual NDA v2", several separated by semicolons. Anonymised visits export as "Visitor" with empty personal fields.
 
 ## 13. Edge cases
 
@@ -173,15 +173,17 @@ Staff (emails firstname@harborpine.example): Kim Olsen (admin, office manager), 
 
 Visit types: Guest (host, NDA, badge, company), Interview (host, no document, badge), Contractor (host, Site safety rules, badge, company), Delivery (no host, no document, no badge, company).
 
-Documents: Mutual NDA, version 2 active (version 1 kept), re-sign after 365 days. Site safety rules, version 1, re-sign after 30 days.
+Documents: Mutual NDA, version 2 active (version 1 kept), re-sign after 365 days; version 1 was published 400 days ago and version 2 200 days ago, and their texts differ (version 2 adds a two-year term). Site safety rules, version 1, published 200 days ago, re-sign after 30 days.
 
-Visits today: Omar Haddad (Brightwire Electrical, Contractor, host Kim, signed in 08:30, signed Site safety rules v1); Ana Ruiz (ana@bluebird.example, Bluebird, Guest, host Raj, signed in 09:12, signed NDA v2 at 09:13); Jo Park (Interview, host Lena, 10:00 to 11:05, signed out at the kiosk). Yesterday: three visits, one of them signed out automatically at 19:00. Older: Sam Ortiz (Guest, host Tom), 91 days ago; Priya Shah (Guest, host Lena), 89 days ago.
+Visits today: Omar Haddad (Brightwire Electrical, Contractor, host Kim, signed in 08:30, signed Site safety rules v1); Ana Ruiz (ana@bluebird.example, Bluebird, Guest, host Raj, signed in 09:12, signed NDA v2 at 09:13); Jo Park (Interview, host Lena, 10:00 to 11:05, signed out at the kiosk). Yesterday: Leo Grant (leo@northfield.example, Northfield Homes, Guest, host Raj, 09:30 to 10:40, signed out at the kiosk, signed NDA v2), Nina Brooks (Interview, host Tom, 13:00 to 14:10, signed out by her host) and Carl Weber (Brightwire Electrical, Contractor, host Kim, 15:00, signed Site safety rules v1, signed out automatically at 19:00). Older: Sam Ortiz (sam@ortizdesign.example, Ortiz Design, Guest, host Tom, 10:00 to 11:00, signed NDA v2), 91 days ago; Priya Shah (priya@shahlegal.example, Shah Legal, Guest, host Lena, 10:00 to 11:00, signed NDA v2), 89 days ago.
 
 Invites: Mark Bell (mark@clientco.example, Clientco, Guest, host Lena) today at 14:00; Dev Gupta (dev@vendorly.example, Vendorly, Guest, host Tom) today at 16:00; Sara Kim (sara@example.com, Interview, host Raj) tomorrow at 10:00.
 
+Outbox: the three invite emails, one per invite, and nothing else; the seeded visits sent no arrival emails.
+
 ## 15. Build plan
 
-Send these prompts one at a time after pasting this file. Each phase ends with checks you can run by clicking through the app. Start each phase's checks from a fresh load of the seed (the reset button); checks within a phase run in order on the same data.
+Send these prompts one at a time after pasting this file. Each phase ends with checks you can run by clicking through the app. Start each phase's checks from a fresh load of the seed (the reset button); checks within a phase run in order on the same data. Because the checks quote dates ("Fri Oct 16", 91 and 89 days ago), run them with the server's clock at Thursday, October 15, 2026, 12:00 Chicago time.
 
 ### Phase 1: Foundation
 
@@ -263,3 +265,48 @@ When you're done, list what you built and anything in the spec you had to interp
 - Several office locations, each with its own kiosk and settings.
 - Guest Wi-Fi details printed on the badge.
 - Package deliveries logged and handed to their recipient.
+
+## 17. Build notes from our test build
+
+We built this blueprint by sending the four phase prompts above, in order, to an AI builder (Claude, working in Type; no subagent was available in this run, so the same session built each phase from this spec and the code so far only, and wrote down after each phase what it built and what it had to interpret), then checked every acceptance item in a real browser. Each phase's checks started from Reset to seed data with the server's clock at Thursday, October 15, 2026, 12:00 Chicago time, and ran in order on the same data, as the build plan says. Where a check says something is refused, the person saw the reason on screen and a direct request got an error with nothing changed. The kiosk ran as the Reception iPad device, invite and badge codes were typed into the kiosk's fallback fields, emails were read in the outbox, the jobs were run with the development clock and the Run now buttons, the badge and Evacuation list were printed to PDF, and the CSV export was downloaded and parsed.
+
+**Result:** 17 of 17 acceptance checks passed in one final browser run on a fresh database, plus 16 automated tests. The item-by-item results are in [acceptance-results.json](/builds/visitor-sign-in/acceptance-results.json).
+
+**Gaps the build found, now fixed in this spec:**
+1. The Visitor log was an admin screen, but a Phase 1 check has Raj, a staff member, see a log of only his visitors. Staff now see the log limited to the visits they host.
+2. The log's default range wasn't given, though a check expects today's and yesterday's visits on opening it. It opens on the last 7 days, newest first.
+3. The seed said "yesterday: three visits" without naming them. They are now Leo Grant, Nina Brooks and Carl Weber, with types, hosts, times and how each signed out.
+4. Sam Ortiz and Priya Shah had no email, company or sign-out time, so the check that Sam's visit loses its email and company couldn't fail. Both now have an email, a company, a one-hour visit and an NDA signature.
+5. The seed's NDA versions had no publish dates or text, so the check that Ana's visit shows the version 2 text couldn't tell the versions apart. Version 1 is dated 400 days ago and version 2 200 days ago, and their texts differ.
+6. R9 listed names, hosts and times for the on-site list while screen 2 added company. Staff now see the company too.
+7. A Phase 4 check looks for an action "in the event log", but no screen showed events. Admins now have an Events screen.
+8. R8 said the kiosk can read nothing but returning visitors, yet the host type-ahead, invites and sign-out by name all need more. It may also read active staff names, one invite by its code, and today's on-site visitors matching a typed name.
+9. Section 6 asked for the name before the email, though a returning visitor's name is filled in from their email. The email now comes first.
+10. Nothing said whether company is required when a visit type asks for it. It is optional.
+11. "Type their full name to sign" didn't say whether the typed name must match the name given. It must, ignoring case and extra spaces.
+12. For a type without a host, the reception email's subject and the kiosk's closing line weren't given. The email has the same subject, and the kiosk says "Reception has been told you're here."
+13. Nothing said whose name a delivery gives. The name is the driver's and the company the carrier's.
+14. "62 × 100 mm" didn't say which side is the width. Sizes are width × height, so the badge is portrait.
+15. The seed didn't say what the outbox holds, but one check expects Mark Bell's invite email there and another exactly one email for Raj. The outbox starts with the three invite emails and nothing else.
+16. The invite subject said "Harbor & Pine" while the office is "Harbor & Pine Architects". It uses the full office_name.
+17. Nothing said where anyone can read a badge code, which the badge sign-out check needs without a scanner. An admin's visit page shows it.
+18. Automatic sign-out didn't say whether signed_out_at is 19:00 or when the 15-minute job happened to run. It is auto_sign_out_time.
+19. The sign-out method for an admin signing out their own visitor wasn't covered. It is host for a visitor's own host and admin for someone else's visitor.
+20. The automatic sign-out email went to "Host" with nothing for deliveries. Types without a host email reception_email.
+21. Nothing said whether a visitor using an invite can change its details. The visit type and host come from the invite; name, email and company can be corrected.
+22. Deleting the details of a visitor still on site wasn't covered, and could have dropped them from the evacuation head count. The visit is anonymised but stays on site as "Visitor" with its host and sign-in time.
+23. R7 cleared visits and signatures but not invites or outbox emails, which hold names and emails too. They are now anonymised on the same schedule and on request.
+24. An event recording the deletion would have kept the email it deleted. The event records who did it and how many records changed, not the email.
+25. The CSV had no format for dates, times or documents. Dates are YYYY-MM-DD and times HH:MM in the office time zone, and a document is written "Mutual NDA v2".
+26. "Safe to run twice" didn't say whether a run that changes nothing still writes an event. It writes no event and sends no email.
+27. The seed loads relative to today while the checks quote "Fri Oct 16" and 91 and 89 days ago. The checks now run with the clock at Thursday, October 15, 2026, 12:00 Chicago time.
+
+**What we did not test:**
+- Production sign-in: everyone used the development "sign in as" switcher; built-in or Google sign-in limited to the company domain was never tried with real credentials.
+- Real email delivery: every email was logged in the outbox; no email provider was configured, and the QR code in the invite email was checked only in the outbox, not in a mail client.
+- A real scheduler: the jobs ran only from the Run now buttons after moving the development clock; no cron called the protected endpoint.
+- Hosting: the checks ran on localhost with SQLite.
+- The Slack message: no webhook URL was configured.
+- A tablet camera and a label printer: invite and badge codes were typed into the kiosk's fallback fields, and the badge was printed to a PDF at 62 × 100 mm, not on a label printer.
+- The kiosk's 30-second timeout and its connection-lost message: built, but no acceptance check covers them.
+- Phones beyond one 390-pixel Chromium viewport; no physical tablet or phone was used.

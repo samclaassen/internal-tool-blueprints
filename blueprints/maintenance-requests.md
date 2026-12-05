@@ -1,4 +1,4 @@
-<!-- Mirrored from https://personalsoftwarefactory.com/blueprints/maintenance-requests . The page has a labelled drawing and build-or-buy notes. Free to copy and adapt for your own team. -->
+<!-- Mirrored from https://personalsoftwarefactory.com/blueprints/maintenance-requests . The page has a labelled drawing, build-or-buy notes and the build-test results. Free to copy and adapt for your own team. -->
 
 # Maintenance Requests
 
@@ -65,7 +65,7 @@ All IDs are strings. Timestamps in UTC.
 
 **Location**: id, name, address. **Asset**: id, location_id, name, category, make_model, serial, qr_code (random, unique), active.
 
-**Request**: id, number (REQ-0001), location_id, asset_id (optional), title, description, photos, requester_name, requester_email, status_token (random), status: new | converted | declined, decline_reason, work_order_id, created_at.
+**Request**: id, number (REQ-0001), location_id, asset_id (optional), title, description, photos, requester_name, requester_email, status_token (random), status: new | converted | declined, decline_reason, work_order_id, created_at. A request linked to an existing work order as a duplicate (section 13) gets status converted and that work_order_id.
 
 **WorkOrder**: id, number (WO-0001), title, description, location_id, asset_id (optional), priority: high | medium | low, assignee_id, due_on, status: open | in_progress | on_hold | done, hold_reason, completion_note, completed_at, request_id, schedule_id, created_by, created_at.
 
@@ -76,7 +76,7 @@ All IDs are strings. Timestamps in UTC.
 
 **TimeEntry**: work_order_id, person_id, minutes, note. **PartUsed**: work_order_id, name, quantity, unit_cost_cents.
 
-**Comment**: work_order_id, author_id, body, photos, at.
+**Comment**: work_order_id, author_id, body, photos, at, public (true when the author ticks "Show to the requester"; default false). Only public comments appear on status pages.
 
 **Event** (append-only) and **Notification** (outbox): id, at, actor, type, data; and id, kind, to_email, subject, body, status: queued | sent | failed | logged, error.
 
@@ -84,15 +84,17 @@ All IDs are strings. Timestamps in UTC.
 
 | Action | Who | From | To | Rule |
 |---|---|---|---|---|
-| Convert request | Technician | request new | work order open | Priority required; due_on = today + the priority's due days unless set; requester emailed |
+| Convert request | Technician or admin | request new | work order open | Priority required; title starts as the request's title and can be edited ("Leaking onto the floor" can become "Ice machine leaking"); assignee optional; due_on = today + the priority's due days unless set; requester emailed |
 | Decline request | Technician | request new | declined | Reason required; requester emailed |
 | Start | Assignee or admin | open | in_progress | |
 | Hold | Assignee or admin | open or in_progress | on_hold | Reason required ("waiting for part") |
 | Resume | Assignee or admin | on_hold | in_progress | |
 | Complete | Assignee or admin | in_progress | done | Completion note required; every checklist item done or marked not applicable with a reason; requester emailed |
-| Reopen | Admin | done | in_progress | Within 7 days, with a reason |
+| Reopen | Admin | done | in_progress | Within 7 calendar days of the completion date in the organization's time zone, with a reason |
 
 A work order is **overdue** when it is not done and today is after due_on. Reassigning emails the new assignee.
+
+Only the assignee or an admin records checklist readings; any technician or admin can reassign a work order that is not done, comment, and log time and parts. Every one of these is refused on a done work order (R2).
 
 ### Worked examples (seed data in section 14; today is Thursday, October 15, 2026)
 
@@ -108,8 +110,9 @@ A work order is **overdue** when it is not done and today is after due_on. Reass
 ## 7. Preventive maintenance
 
 - A schedule creates its next work order pm_lead_days before next_due_on, with the schedule's checklist, assignee and priority, and due_on = next_due_on.
-- **Fixed** schedules advance next_due_on by the interval from the previous due date, whenever the work is done. **After completion** schedules set next_due_on to the completion date plus the interval.
-- A schedule never has two open work orders: if the previous one is still open when the next would be created, no new work order is created and the open one is flagged "Next due Nov 10 too" for fixed schedules.
+- next_due_on stays on the open work order's due date until that work order is completed; creating the work order does not move it. Only completing the work order whose due_on equals the schedule's next_due_on moves it.
+- **Fixed** schedules advance next_due_on by the interval from the previous due date, whenever the work is done. **After completion** schedules set next_due_on to the completion date (organization time zone) plus the interval.
+- A schedule never has two open work orders: if the previous one is still open when the next would be created, no new work order is created and the open one is flagged "Next due Nov 10 too" for fixed schedules. If more than one interval has passed, the flag names the latest due date that would have been created. After-completion schedules are never flagged; they wait for the completion. Work orders a schedule creates send the Assigned email like any other.
 - Months are calendar months; a due date on the 31st moves to the last day of shorter months.
 - **On time** means completed on or before due_on. Preventive maintenance compliance for a period = preventive work orders due in that period completed on time ÷ preventive work orders due in that period.
 
@@ -118,7 +121,7 @@ A work order is **overdue** when it is not done and today is after due_on. Reass
 - **R1. Requests** need a location, a title (5 to 120 characters) and a valid email. Requests from a QR code have the asset and location filled in. Status links show only that request's status and public comments.
 - **R2. Work orders** follow section 6. Completed work orders are read-only except for admin reopening within 7 days.
 - **R3. Due dates** come from the priority (Settings) unless set by hand; high is due today.
-- **R4. Checklists.** Number items outside min to max are flagged; a flagged item can be completed, but the completion form offers a follow-up work order with the reading in its description.
+- **R4. Checklists.** Number items outside min to max are flagged; a flagged item can be completed, but the completion form offers a follow-up work order with the reading in its description. Only number items are flagged: a Fail on a pass/fail item is recorded but not flagged. The follow-up has the same location, asset, priority and assignee as the original, the title "Follow-up: Temperature out of range on Walk-in cooler", the description "Temperature read 45 °F on WO-0102 (expected 33 to 40 °F)." and a due date from its priority.
 - **R5. Preventive maintenance** follows section 7, run by a daily job that is safe to run twice.
 - **R6. Time and parts.** Minutes are whole and positive; parts need a name, a quantity and a unit cost (which may be zero). Work order and asset totals add them up.
 - **R7. Visibility.** Requesters see only their own request through its status link; technicians see every work order and asset; admins see everything.
@@ -128,13 +131,13 @@ A work order is **overdue** when it is not done and today is after due_on. Reass
 
 ## 9. Screens
 
-1. **Work orders** (technician home): tabs for mine, open, overdue, on hold and done; sorted by overdue first, then priority, then due date.
+1. **Work orders** (technician home): tabs for mine, open, overdue, on hold and done; sorted by overdue first, then priority, then due date. Open lists work orders that are open or in progress (on hold has its own tab); Mine lists the signed-in person's work orders that are not done. Technicians land on Mine and admins on Open.
 2. **Work order page**: details, status actions, checklist, comments with photos, time and parts, and the asset's recent history.
 3. **Requests**: new requests waiting for triage, with Convert and Decline.
-4. **Request form** (public, /r/<location> or from an asset's QR code /a/<qr_code>): location, asset, title, description, photos, name and email. **Status page** (/s/<status_token>).
+4. **Request form** (public, /r/<location_id> or from an asset's QR code /a/<qr_code>): location, asset, title, description, photos, name and email. **Status page** (/s/<status_token>): the request number and title, its location and asset, and one status: "Received, waiting for the maintenance team" (new), "Declined" with the reason, "Scheduled" with the work order number and due date (open), "Being worked on" (in progress), "On hold" or "Fixed" with the completion note; then the work order's public comments.
 5. **Assets and locations**: list, QR label printing, and each asset's history with total time and parts cost.
 6. **Preventive maintenance**: schedules, next due dates, and a calendar of upcoming work.
-7. **Reports** (admin): open by priority, overdue, average time to complete, preventive maintenance compliance, cost by asset and by location; CSV export.
+7. **Reports** (admin): open by priority, overdue, average time to complete, preventive maintenance compliance, cost by asset and by location; CSV export. A month picker (default this month) sets the period for compliance and cost. Time to complete = calendar days from the created date to the completed date in the organization's time zone, averaged over work orders completed in the last 30 days (today minus 30 through today), with each one listed. Cost = parts (quantity × unit cost) of work orders created in the period, with minutes shown beside it, since time has no labor rate; every location and asset is listed, $0 included.
 8. **Checklist templates**, **People**, **Settings**, **Outbox** (admin).
 
 ## 10. Notifications
@@ -145,7 +148,7 @@ A work order is **overdue** when it is not done and today is after due_on. Reass
 | Request converted or declined | Requester | "REQ-0032 is now work order WO-0105" or "REQ-0032 was declined" with the reason |
 | Assigned | Assignee | "Assigned to you: WO-0105, Ice machine leaking (due Sun Oct 18)" |
 | Work order done | Requester, if it came from a request | "Fixed: Ice machine leaking" with the completion note |
-| Daily at 07:00 | Admins and technicians with overdue work | "3 overdue work orders" |
+| Daily at 07:00 | Each admin or technician with overdue work orders assigned to them, listing only those, at most once per person per day | "3 overdue work orders" ("1 overdue work order" for one) |
 
 Write every email to the outbox first, then send it. With no provider configured, set status logged. The daily job (protected by a CRON_SECRET header) creates preventive work orders and sends the overdue digest.
 
@@ -155,41 +158,41 @@ All "now" reads go through one function that adds the development clock offset, 
 
 ## 12. Export
 
-CSV of work orders for a date range: number, title, location, asset, priority, assignee, status, created, due, completed, minutes, parts cost, request number, schedule. CSV of preventive compliance by schedule.
+CSV of work orders created in a date range (created date in the organization's time zone; "this month" means created this month): number, title, location, asset, priority, assignee, status, created, due, completed, minutes, parts cost, request number, schedule. CSV of preventive compliance by schedule.
 
 ## 13. Edge cases
 
 - The same problem is reported twice: a technician links the second request to the first work order instead of converting it; both requesters get the updates.
 - An asset is deactivated: its schedules are paused, and its QR code shows "This equipment is no longer in service. Report a problem with the location instead."
-- A technician is deactivated: their open work orders return to unassigned and admins are emailed.
+- A technician is deactivated: their open work orders return to unassigned, their schedules become unassigned, and admins are emailed.
 - A schedule's interval changes: next_due_on is recalculated from the last due date (fixed) or last completion (after completion).
-- Photos larger than 10 MB are refused with a message; up to 5 photos per request or comment.
+- Photos larger than 10 MB are refused with a message; up to 5 photos per request or comment. Only image files are accepted; each is stored under a random name and linked only from staff pages and that request's status page.
 
 ## 14. Seed data
 
-Organization "Juniper Kitchens", two restaurants; time zone America/Chicago. Dates are relative to today; the examples assume today is Thursday, October 15, 2026.
+Organization "Juniper Kitchens", two restaurants; time zone America/Chicago. Dates are relative to today; the examples assume today is Thursday, October 15, 2026, and the acceptance checks quote those dates, so run them with the server's clock starting at Thursday, October 15, 2026, 09:00 Chicago time. The development clock offset is stored with the data and survives a restart; Reset to seed data sets it back to zero.
 
 People (emails firstname@juniperkitchens.example): Nora Diaz (admin, operations lead), Raj Patel (technician, lead), Mia Chen (technician).
 
-Locations: Downtown, Eastside.
+Locations: Downtown (210 Main St), Eastside (45 East Ave).
 
-Assets: Walk-in cooler (Downtown), Ice machine (Downtown), Rooftop HVAC unit (Downtown), Dish machine (Eastside), Hood and exhaust (Eastside).
+Assets: Walk-in cooler (Downtown), Ice machine (Downtown), Rooftop HVAC unit (Downtown), Dish machine (Eastside), Hood and exhaust (Eastside). Make, model and serial are free text and may be left blank.
 
 Checklist templates: "Walk-in cooler check" (Temperature, number, °F, 33 to 40; Door seal intact, pass/fail; Evaporator coils clean, check), "Ice machine cleaning" (Drain and sanitize, check; Replace water filter, check; Test ice quality, pass/fail).
 
 Work orders:
-- WO-0099 "Change HVAC filters", Rooftop HVAC unit, from the schedule, medium, Raj, due Oct 10, open (5 days overdue).
-- WO-0100 "Clean ice machine", Ice machine, from the schedule, low, Mia, due Oct 20, open.
-- WO-0101 "Walk-in cooler warm", Walk-in cooler, high, Raj, due today, in progress, from REQ-0030 by Tara Lane (tara@juniperkitchens.example).
-- WO-0102 "Weekly walk-in check", Walk-in cooler, medium, Mia, due today, open, with the Walk-in cooler check.
-- WO-0103 "Replace dish machine curtain", Dish machine, low, Mia, due Oct 22, on hold ("waiting for part"), with one checklist item "Check door seal" unchecked.
-- WO-0104 "Fix back door latch", Eastside, medium, Raj, done Oct 13 (created Oct 9), 50 minutes, one part "Latch kit" at $24.00.
+- WO-0099 "Change HVAC filters", Rooftop HVAC unit, from the schedule, medium, Raj, due Oct 10, open (5 days overdue), created Oct 3.
+- WO-0100 "Clean ice machine", Ice machine, from the schedule, low, Mia, due Oct 20, open, created Oct 13, with the Ice machine cleaning checklist.
+- WO-0101 "Walk-in cooler warm", Walk-in cooler, high, Raj, due today, in progress, from REQ-0030 by Tara Lane (tara@juniperkitchens.example), created today; no time or parts yet.
+- WO-0102 "Weekly walk-in check", Walk-in cooler, medium, Mia, due today, open, with the Walk-in cooler check, created Oct 12 by Nora (not from a schedule).
+- WO-0103 "Replace dish machine curtain", Dish machine, low, Mia, due Oct 22, on hold ("waiting for part"), with one checklist item "Check door seal" (check) unchecked, created Oct 9.
+- WO-0104 "Fix back door latch", Eastside, no asset, medium, Raj, due Oct 12, done Oct 13 (created Oct 9), 50 minutes, one part "Latch kit" at $24.00.
 
-Requests: REQ-0031 "Mop sink drains slowly" (Eastside, from Leo Park, leo@example.com), new.
+Requests: REQ-0030 "Walk-in cooler warm" (Downtown, Walk-in cooler, from Tara Lane, today), converted to WO-0101; REQ-0031 "Mop sink drains slowly" (Eastside, from Leo Park, leo@example.com, yesterday), new. The next numbers are REQ-0032 and WO-0105.
 
 Schedules: "Change HVAC filters" (Rooftop HVAC unit, every 3 months, fixed, next due Oct 10, Raj, medium); "Clean ice machine" (Ice machine, every 1 month, after completion, last completed Sep 20, next due Oct 20, Mia, low, Ice machine cleaning); "Hood inspection" (Hood and exhaust, every 6 months, fixed, next due Jan 15, Raj, medium).
 
-Last month's preventive work: 5 preventive work orders were due between Sep 1 and Sep 30, and 4 were completed on time.
+Last month's preventive work: 5 preventive work orders were due between Sep 1 and Sep 30, and 4 were completed on time. They are WO-0094, WO-0095, WO-0096 and WO-0098 "Weekly walk-in check" (Walk-in cooler, Mia, medium, due Sep 3, 10, 17 and 24, each created 7 days before) from a fourth schedule, "Weekly walk-in check" (Walk-in cooler, every 1 week, fixed, Mia, medium, Walk-in cooler check), which is paused; and WO-0097 "Clean ice machine" (due and completed Sep 20). All are done with no time or parts: the first three and WO-0097 were completed on their due dates and WO-0098 on Sep 26, late.
 
 ## 15. Build plan
 
@@ -272,3 +275,43 @@ When you're done, list what you built and anything in the spec you had to interp
 - A portal for outside contractors to see and update their work orders.
 - Vendor contacts and warranty dates on each asset.
 - Work order requests from a Slack channel.
+
+## 17. Build notes from our test build
+
+We built this blueprint by sending the four phase prompts above, in order, to an AI builder (Claude, working in Type; no separate subagent was available, so the same session built each phase while reading only this spec and the code so far, and wrote down after each phase what it had to interpret), then checked every acceptance item in a real browser. Each phase's checks started from Reset to seed data with the server's clock at Thursday, October 15, 2026, 09:00 Chicago time, and ran in order on the same data, as the build plan says. Where a check says something is refused, the person saw the reason on screen and a direct request got an error with nothing changed. A request was sent signed out from the Ice machine's QR link, emails were read on the Outbox screen, the daily job was run with the development clock and Run daily job now, and the CSV export was downloaded and parsed.
+
+**Result:** 17 of 17 acceptance checks passed in one final browser run on a fresh database, plus 16 automated tests. The item-by-item results are in [acceptance-results.json](/builds/maintenance-requests/acceptance-results.json).
+
+**Gaps the build found, now fixed in this spec:**
+1. The seed said 5 preventive work orders were due in September, but the three seeded schedules can produce only one September due date. The seed now names them: four "Weekly walk-in check" work orders from a fourth, paused schedule and WO-0097 "Clean ice machine", with WO-0098 completed late.
+2. The seed gave no created dates for most work orders and requests, no due date for WO-0104 and no addresses. Each now has its dates, WO-0104 was due Oct 12, REQ-0030 is listed, and the next numbers are REQ-0032 and WO-0105.
+3. The seed loaded relative to today while the checks quote Sun Oct 18, Jan 3 and Jan 10. The checks now run with the server's clock starting at Thursday, October 15, 2026, 09:00 Chicago time.
+4. Nothing said where the development clock's offset lives or what Reset does to it. It is stored with the data, survives a restart, and Reset sets it back to zero.
+5. The Work orders tabs didn't say whether Open includes work in progress or on hold, or which tab people land on. Open is open and in progress, Mine is your work that isn't done, technicians land on Mine and admins on Open.
+6. "/r/<location>" didn't say which value identifies the location. It is the location's id.
+7. The status page showed "the status" without saying what a requester sees. It now lists the six wordings, from "Received, waiting for the maintenance team" to "Fixed" with the completion note.
+8. Status pages show "public comments", but Comment had no public field. Comment now has public, set by "Show to the requester" and off by default.
+9. The rules named who triages and moves a work order, but not who records readings, logs time and parts, comments or reassigns. Readings are the assignee's or an admin's; the rest is any technician or admin, and all of it is refused once the work order is done.
+10. Photos had a size and count limit but no allowed types or access rule. Only images are accepted, stored under a random name and linked only from staff pages and that request's status page.
+11. A request linked to an existing work order as a duplicate had no status, since the list has only new, converted and declined. It becomes converted with that work order.
+12. Deactivating a technician returned their open work orders to unassigned but left their schedules creating work for them. Their schedules now become unassigned too.
+13. Section 10's email names "Ice machine leaking" while the request was "Leaking onto the floor", and nothing said who is assigned on conversion. The title can be edited when converting, and the assignee is optional.
+14. Reopening "within 7 days" didn't say from when. It is 7 calendar days from the completion date in the organization's time zone.
+15. The follow-up work order from a flagged reading had no title, priority, assignee or due date. It copies the location, asset, priority and assignee, and the spec gives its title and description.
+16. R4 flags number readings, but nothing said whether a Fail on a pass/fail item is flagged. It is recorded but not flagged.
+17. Section 7 could be read as moving next_due_on when the work order is created, which would break the "Next due Jan 10 too" and "next due to Jan 10" checks. next_due_on now stays until the work order due on it is completed.
+18. If more than one interval passes while a fixed schedule's work order is open, the flag's date was unclear, and after-completion schedules weren't covered. The flag names the latest due date, and after-completion schedules are never flagged.
+19. Nothing said whether work orders created by a schedule send the Assigned email. They do.
+20. The overdue digest went to "admins and technicians with overdue work" without saying whose overdue work or how often. Each person gets only their own overdue work orders, at most once a day, with "1 overdue work order" for one.
+21. The export was "for a date range" without saying which date. It lists work orders created in the range, so "this month" means created this month.
+22. Cost by asset and by location had no period and no definition of cost when time has no rate. A month picker sets the period, cost is parts for work orders created in it, and minutes are shown beside it.
+23. "Average time to complete" had no unit or definition. It is calendar days from created to completed in the organization's time zone, over work completed in the last 30 days.
+
+**What we did not test:**
+- Production sign-in: everyone used the development "sign in as" switcher; built-in or Google sign-in limited to the company domain was never tried with real credentials.
+- Real email delivery: every email was logged in the outbox; no email provider was configured.
+- A real scheduler: the daily job ran from the development "Run daily job now" button after moving the development clock, plus one direct call with the CRON_SECRET header; no cron called it at 07:00.
+- Hosting: the checks ran on localhost with SQLite and photos on local disk.
+- Photo uploads, printed QR labels and scanning them with a phone camera: the QR link was opened by its URL, and photo limits have no acceptance check.
+- The edge cases in section 13 (duplicate requests, deactivating an asset or a technician, changing a schedule's interval): built, two of them covered by unit tests, none by an acceptance check.
+- Phones beyond one 390-pixel Chromium viewport; no physical phone was used.

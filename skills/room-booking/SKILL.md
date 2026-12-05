@@ -1,11 +1,11 @@
 ---
 name: room-booking
-description: "Build a self-hosted Room Booking, a lightweight Skedda alternative for ops teams of 10 to 200 people, from a complete blueprint (build test pending) with data model, business rules, seed data, phased build prompts and acceptance checks. Use when someone wants to build their own Room Booking, replace Skedda with an internal tool, or says: 'Two meetings turn up for the same room, and the big room sits empty because someone stopped coming.'"
+description: "Build a self-hosted Room Booking, a lightweight Skedda alternative for ops teams of 10 to 200 people, from a build-tested blueprint (17/17 acceptance checks passed) with data model, business rules, seed data, phased build prompts and acceptance checks. Use when someone wants to build their own Room Booking, replace Skedda with an internal tool, or says: 'Two meetings turn up for the same room, and the big room sits empty because someone stopped coming.'"
 license: MIT
 metadata:
   author: Personal Software Factory
   source: https://personalsoftwarefactory.com/blueprints/room-booking
-  status: "Full spec; build test pending"
+  status: "Build-tested 2026-12-04, 17/17 acceptance checks passed"
 ---
 
 # Room Booking
@@ -14,7 +14,7 @@ metadata:
 
 A complete, build-ready blueprint for an internal room booking that a ops team of 10 to 200 people can run instead of paying per seat for Skedda, room calendars nobody checks, "is anyone in here?". The full spec is in [references/spec.md](references/spec.md): the problem, what the paid product actually does (checked on the vendor's own pages), what v1 keeps and leaves out, roles, data model, business rules, screens, edge cases, seed data, a four-phase build plan with acceptance checks, and build notes.
 
-This is a full spec that has not yet been build-tested end to end. Expect a few ambiguities; record each one as a spec gap (step 5).
+This spec was build-tested: an AI builder followed the phase prompts and every acceptance check was run in a real browser (Build-tested 2026-12-04, 17/17 acceptance checks passed). Gaps the test exposed are already fixed in the spec. Read section 15 for what was not tested (typically production sign-in, real email delivery and hosting).
 
 ## When to use
 
