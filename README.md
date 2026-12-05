@@ -92,8 +92,10 @@ SQL for each blueprint's data model: tables, keys, constraints and indexes, writ
 | Schema | Tables | Folder | Page |
 |---|---|---|---|
 | Accounts receivable collections database schema | 13 | [schemas/invoice-reminders](schemas/invoice-reminders) | [invoice-reminders](https://personalsoftwarefactory.com/schemas/invoice-reminders) |
+| Applicant tracking system database schema | 13 | [schemas/hiring-pipeline](schemas/hiring-pipeline) | [hiring-pipeline](https://personalsoftwarefactory.com/schemas/hiring-pipeline) |
 | Approval workflow database schema | 6 | [schemas/approval-workflow](schemas/approval-workflow) | [approval-workflow](https://personalsoftwarefactory.com/schemas/approval-workflow) |
 | Async standup app database schema | 12 | [schemas/async-standups](schemas/async-standups) | [async-standups](https://personalsoftwarefactory.com/schemas/async-standups) |
+| Bug tracking system database schema | 10 | [schemas/bug-tracker](schemas/bug-tracker) | [bug-tracker](https://personalsoftwarefactory.com/schemas/bug-tracker) |
 | Client document collection system database schema | 13 | [schemas/document-requests](schemas/document-requests) | [document-requests](https://personalsoftwarefactory.com/schemas/document-requests) |
 | Client onboarding system database schema | 10 | [schemas/client-onboarding-tracker](schemas/client-onboarding-tracker) | [client-onboarding-tracker](https://personalsoftwarefactory.com/schemas/client-onboarding-tracker) |
 | Contract management system database schema | 9 | [schemas/contract-tracker](schemas/contract-tracker) | [contract-tracker](https://personalsoftwarefactory.com/schemas/contract-tracker) |
@@ -103,6 +105,7 @@ SQL for each blueprint's data model: tables, keys, constraints and indexes, writ
 | Editorial calendar database schema | 7 | [schemas/content-calendar](schemas/content-calendar) | [content-calendar](https://personalsoftwarefactory.com/schemas/content-calendar) |
 | Employee onboarding system database schema | 10 | [schemas/employee-onboarding](schemas/employee-onboarding) | [employee-onboarding](https://personalsoftwarefactory.com/schemas/employee-onboarding) |
 | Employee shift scheduling system database schema | 13 | [schemas/shift-scheduling](schemas/shift-scheduling) | [shift-scheduling](https://personalsoftwarefactory.com/schemas/shift-scheduling) |
+| Employee training system database schema | 16 | [schemas/training-manual](schemas/training-manual) | [training-manual](https://personalsoftwarefactory.com/schemas/training-manual) |
 | Expense management system database schema | 8 | [schemas/expense-reports](schemas/expense-reports) | [expense-reports](https://personalsoftwarefactory.com/schemas/expense-reports) |
 | Feature request tracking system database schema | 15 | [schemas/feature-requests](schemas/feature-requests) | [feature-requests](https://personalsoftwarefactory.com/schemas/feature-requests) |
 | Help desk ticketing system database schema | 9 | [schemas/help-desk](schemas/help-desk) | [help-desk](https://personalsoftwarefactory.com/schemas/help-desk) |
@@ -114,6 +117,7 @@ SQL for each blueprint's data model: tables, keys, constraints and indexes, writ
 | Maintenance work order system database schema | 17 | [schemas/maintenance-requests](schemas/maintenance-requests) | [maintenance-requests](https://personalsoftwarefactory.com/schemas/maintenance-requests) |
 | NPS survey system database schema | 11 | [schemas/nps-surveys](schemas/nps-surveys) | [nps-surveys](https://personalsoftwarefactory.com/schemas/nps-surveys) |
 | OKR software database schema | 10 | [schemas/okr-tracker](schemas/okr-tracker) | [okr-tracker](https://personalsoftwarefactory.com/schemas/okr-tracker) |
+| Performance review system database schema | 11 | [schemas/performance-reviews](schemas/performance-reviews) | [performance-reviews](https://personalsoftwarefactory.com/schemas/performance-reviews) |
 | Project status tracking database schema | 6 | [schemas/project-status-board](schemas/project-status-board) | [project-status-board](https://personalsoftwarefactory.com/schemas/project-status-board) |
 | Resource planning system database schema | 9 | [schemas/capacity-planner](schemas/capacity-planner) | [capacity-planner](https://personalsoftwarefactory.com/schemas/capacity-planner) |
 | SaaS management system database schema | 6 | [schemas/saas-spend-tracker](schemas/saas-spend-tracker) | [saas-spend-tracker](https://personalsoftwarefactory.com/schemas/saas-spend-tracker) |
