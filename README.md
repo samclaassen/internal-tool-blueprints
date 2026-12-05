@@ -94,24 +94,35 @@ SQL for each blueprint's data model: tables, keys, constraints and indexes, writ
 | Accounts receivable collections database schema | 13 | [schemas/invoice-reminders](schemas/invoice-reminders) | [invoice-reminders](https://personalsoftwarefactory.com/schemas/invoice-reminders) |
 | Approval workflow database schema | 6 | [schemas/approval-workflow](schemas/approval-workflow) | [approval-workflow](https://personalsoftwarefactory.com/schemas/approval-workflow) |
 | Async standup app database schema | 12 | [schemas/async-standups](schemas/async-standups) | [async-standups](https://personalsoftwarefactory.com/schemas/async-standups) |
+| Client document collection system database schema | 13 | [schemas/document-requests](schemas/document-requests) | [document-requests](https://personalsoftwarefactory.com/schemas/document-requests) |
 | Client onboarding system database schema | 10 | [schemas/client-onboarding-tracker](schemas/client-onboarding-tracker) | [client-onboarding-tracker](https://personalsoftwarefactory.com/schemas/client-onboarding-tracker) |
+| Contract management system database schema | 9 | [schemas/contract-tracker](schemas/contract-tracker) | [contract-tracker](https://personalsoftwarefactory.com/schemas/contract-tracker) |
 | CRM database schema | 6 | [schemas/simple-crm](schemas/simple-crm) | [simple-crm](https://personalsoftwarefactory.com/schemas/simple-crm) |
 | Customer feedback management system database schema | 11 | [schemas/feedback-inbox](schemas/feedback-inbox) | [feedback-inbox](https://personalsoftwarefactory.com/schemas/feedback-inbox) |
+| Customer testimonial management system database schema | 7 | [schemas/testimonial-wall](schemas/testimonial-wall) | [testimonial-wall](https://personalsoftwarefactory.com/schemas/testimonial-wall) |
 | Editorial calendar database schema | 7 | [schemas/content-calendar](schemas/content-calendar) | [content-calendar](https://personalsoftwarefactory.com/schemas/content-calendar) |
 | Employee onboarding system database schema | 10 | [schemas/employee-onboarding](schemas/employee-onboarding) | [employee-onboarding](https://personalsoftwarefactory.com/schemas/employee-onboarding) |
+| Employee shift scheduling system database schema | 13 | [schemas/shift-scheduling](schemas/shift-scheduling) | [shift-scheduling](https://personalsoftwarefactory.com/schemas/shift-scheduling) |
 | Expense management system database schema | 8 | [schemas/expense-reports](schemas/expense-reports) | [expense-reports](https://personalsoftwarefactory.com/schemas/expense-reports) |
+| Feature request tracking system database schema | 15 | [schemas/feature-requests](schemas/feature-requests) | [feature-requests](https://personalsoftwarefactory.com/schemas/feature-requests) |
 | Help desk ticketing system database schema | 9 | [schemas/help-desk](schemas/help-desk) | [help-desk](https://personalsoftwarefactory.com/schemas/help-desk) |
 | Inspection checklist app database schema | 15 | [schemas/inspections](schemas/inspections) | [inspections](https://personalsoftwarefactory.com/schemas/inspections) |
+| Inventory management system database schema | 11 | [schemas/inventory-tracker](schemas/inventory-tracker) | [inventory-tracker](https://personalsoftwarefactory.com/schemas/inventory-tracker) |
 | IT asset management database schema | 9 | [schemas/equipment-tracker](schemas/equipment-tracker) | [equipment-tracker](https://personalsoftwarefactory.com/schemas/equipment-tracker) |
 | Knowledge base database schema | 15 | [schemas/knowledge-base](schemas/knowledge-base) | [knowledge-base](https://personalsoftwarefactory.com/schemas/knowledge-base) |
 | Leave management system database schema | 12 | [schemas/pto-tracker](schemas/pto-tracker) | [pto-tracker](https://personalsoftwarefactory.com/schemas/pto-tracker) |
+| Maintenance work order system database schema | 17 | [schemas/maintenance-requests](schemas/maintenance-requests) | [maintenance-requests](https://personalsoftwarefactory.com/schemas/maintenance-requests) |
+| NPS survey system database schema | 11 | [schemas/nps-surveys](schemas/nps-surveys) | [nps-surveys](https://personalsoftwarefactory.com/schemas/nps-surveys) |
+| OKR software database schema | 10 | [schemas/okr-tracker](schemas/okr-tracker) | [okr-tracker](https://personalsoftwarefactory.com/schemas/okr-tracker) |
 | Project status tracking database schema | 6 | [schemas/project-status-board](schemas/project-status-board) | [project-status-board](https://personalsoftwarefactory.com/schemas/project-status-board) |
+| Resource planning system database schema | 9 | [schemas/capacity-planner](schemas/capacity-planner) | [capacity-planner](https://personalsoftwarefactory.com/schemas/capacity-planner) |
 | SaaS management system database schema | 6 | [schemas/saas-spend-tracker](schemas/saas-spend-tracker) | [saas-spend-tracker](https://personalsoftwarefactory.com/schemas/saas-spend-tracker) |
 | Sales commission database schema | 7 | [schemas/commission-calculator](schemas/commission-calculator) | [commission-calculator](https://personalsoftwarefactory.com/schemas/commission-calculator) |
 | Sales quote management system database schema | 13 | [schemas/quote-builder](schemas/quote-builder) | [quote-builder](https://personalsoftwarefactory.com/schemas/quote-builder) |
 | Status page database schema | 16 | [schemas/status-page](schemas/status-page) | [status-page](https://personalsoftwarefactory.com/schemas/status-page) |
 | Timesheet management system database schema | 9 | [schemas/timesheets](schemas/timesheets) | [timesheets](https://personalsoftwarefactory.com/schemas/timesheets) |
 | URL shortener database schema | 10 | [schemas/link-shortener](schemas/link-shortener) | [link-shortener](https://personalsoftwarefactory.com/schemas/link-shortener) |
+| Visitor management system database schema | 11 | [schemas/visitor-sign-in](schemas/visitor-sign-in) | [visitor-sign-in](https://personalsoftwarefactory.com/schemas/visitor-sign-in) |
 
 <!-- schemas:end -->
 
