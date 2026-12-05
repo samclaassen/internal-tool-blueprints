@@ -130,6 +130,10 @@ SQL for each blueprint's data model: tables, keys, constraints and indexes, writ
 
 <!-- schemas:end -->
 
+## Reference builds
+
+The code AI builders wrote in the build tests, where it was kept, is public in [samclaassen/internal-tool-reference-builds](https://github.com/samclaassen/internal-tool-reference-builds): one folder per blueprint with the app, its own automated tests and the browser acceptance scripts from its build test. Before release, every build's tests and acceptance checks were re-run from the published copy. It is what the AI builder wrote from the spec: a working starting point, not code anyone has reviewed line by line or hardened for production.
+
 ## Field reports
 
 - [Is an AI-built internal tool ready for production? What our 37 build tests didn't test](https://personalsoftwarefactory.com/guides/ai-built-tools-production-readiness)
