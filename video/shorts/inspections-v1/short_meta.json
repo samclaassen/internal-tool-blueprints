@@ -1,0 +1,24 @@
+{
+ "file": "final.mp4",
+ "short": true,
+ "title": "Claude built a SafetyCulture alternative, and my spec forgot half-finished checklists #shorts",
+ "description": "Free spec: https://personalsoftwarefactory.com/blueprints/inspections?utm_source=youtube&utm_medium=short&utm_campaign=inspections\n\nClaude built an inspections app, a SafetyCulture alternative with checklist templates, scheduled daily and monthly inspections, scoring, failed answers that open actions for the site manager and per-site reports, from one written spec: all 14 acceptance checks passed in a real browser, along with 101 automated tests. The test build exposed 65 gaps in the spec, including what happens to a scheduled checklist someone started but never finished (now it is marked missed 12 hours after its due time, like an unstarted one, and its answers are kept read-only), and every one is fixed; production sign-in, real email delivery, a real scheduler and hosting were not tested.\n\nSafetyCulture (now sold as Mitti) is free for up to 10 seats with 5 active inspection templates; Premium is $24 per seat per month billed yearly, $29 monthly (mitti.com/pricing, checked December 2026). SafetyCulture pricing and alternatives: https://personalsoftwarefactory.com/alternatives/safetyculture\n\nMade with AI: Sam's on-camera intro and outro are an AI avatar of him, and the narration is his AI voice clone (HeyGen). The product footage is from the real test build.\n\nMusic: \"Chill Wave\" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/\n\n#shorts #claude #safetyculture",
+ "tags": [
+  "SafetyCulture alternative",
+  "SafetyCulture",
+  "SafetyCulture pricing",
+  "build a SafetyCulture alternative",
+  "inspection app",
+  "inspection checklist software",
+  "iAuditor alternative",
+  "Claude",
+  "AI app builder",
+  "spec-driven development",
+  "internal tools",
+  "build vs buy SaaS",
+  "personal software factory",
+  "shorts"
+ ],
+ "categoryId": "28",
+ "publishAt": "2026-12-07T21:00:00Z"
+}

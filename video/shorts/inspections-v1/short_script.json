@@ -1,0 +1,8 @@
+{
+ "scenes": [
+  {"id": "today", "text": "So can Claude replace SafetyCulture? It built this inspections app from one written spec, and the spec is free. Riverside's opening checklist is past nine and overdue.", "cues": []},
+  {"id": "gap", "text": "Staff fill in checklists on a phone, one answer at a time. But if someone started one and walked away, my spec never said what happens. It could have sat half done forever.", "cues": []},
+  {"id": "fix", "text": "Now a half-finished checklist is marked missed at nine p.m., twelve hours after it was due, and its answers are kept, read-only.", "cues": []},
+  {"id": "verdict", "text": "All fourteen checks passed, and all sixty-five gaps are fixed. Real email and a real scheduler were never tested, so check those first.", "cues": []}
+ ]
+}
