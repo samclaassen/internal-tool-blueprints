@@ -1,0 +1,8 @@
+{
+ "scenes": [
+  {"id": "dash", "text": "So can Claude replace ContractSafe? It built this contract tracker from one written spec, and the spec is free. The dashboard shows every notice deadline before a contract renews on its own.", "cues": []},
+  {"id": "late", "text": "Cancel too late, and it tells you. Omar sent notice three days after the Acme deadline, so the contract now says: late notice, check with the counterparty.", "cues": []},
+  {"id": "renew", "text": "Nobody decided on Zendesk, so the daily job rolled it into a new term, to December fifteenth, twenty twenty-seven, and emailed its owner.", "cues": []},
+  {"id": "verdict", "text": "All fifteen checks passed, and all fifty-three spec gaps are fixed. Real email and a real scheduler were never tested, so check those first.", "cues": []}
+ ]
+}

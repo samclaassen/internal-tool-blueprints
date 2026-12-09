@@ -1,0 +1,24 @@
+{
+ "file": "final.mp4",
+ "short": true,
+ "title": "ContractSafe costs 10 people $5,400 a year. Claude built this instead #shorts",
+ "description": "Free spec: https://personalsoftwarefactory.com/blueprints/contract-tracker?utm_source=youtube&utm_medium=short&utm_campaign=contract-tracker\n\nClaude built a contract tracker, a ContractSafe alternative with a contract register, notice deadlines for contracts that renew on their own, reminders, recorded renew, renegotiate or cancel decisions and automatic roll-over, from one written spec: all 15 acceptance checks passed in a real browser, along with 94 automated tests. The test build exposed 53 gaps in the spec, and every one is fixed; production sign-in, real email delivery, a real scheduler and hosting were not tested.\n\nContractSafe's Organize plan starts at $450 a month prepaid yearly, $5,400 a year, with unlimited users and up to 100 contracts; there is no free plan (contractsafe.com/pricing, checked December 2026). ContractSafe pricing and alternatives: https://personalsoftwarefactory.com/alternatives/contractsafe\n\nMade with AI: Sam's on-camera intro and outro are an AI avatar of him, and the narration is his AI voice clone (HeyGen). The product footage is from the real test build.\n\nMusic: \"Chill Wave\" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/\n\n#shorts #claude #contractsafe",
+ "tags": [
+  "ContractSafe alternative",
+  "ContractSafe",
+  "ContractSafe pricing",
+  "build a ContractSafe alternative",
+  "contract management software",
+  "contract tracker",
+  "contract renewal tracking",
+  "Claude",
+  "AI app builder",
+  "spec-driven development",
+  "internal tools",
+  "build vs buy SaaS",
+  "personal software factory",
+  "shorts"
+ ],
+ "categoryId": "28",
+ "publishAt": "2026-12-09T21:00:00Z"
+}

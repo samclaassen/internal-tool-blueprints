@@ -1,0 +1,83 @@
+{
+ "out": "contract-tracker-short.mp4",
+ "kicker": "Build test \u00b7 ContractSafe alternative",
+ "title": "ContractSafe: $5,400 a year, or build it",
+ "badge_image": "sam-photo.jpg",
+ "music": "music.mp3",
+ "music_volume": 0.08,
+ "words": "stts/words.json",
+ "highlight": [
+  "free.",
+  "deadline",
+  "late",
+  "notice,",
+  "Zendesk,",
+  "twenty",
+  "fifteen",
+  "fifty-three"
+ ],
+ "segments": [
+  {
+   "type": "avatar",
+   "video": "hook.mp4",
+   "text": "ContractSafe costs a ten-person team five thousand four hundred dollars a year."
+  },
+  {
+   "type": "product",
+   "scene": "dash",
+   "audio": "stts/dash.mp3",
+   "source": "dash_src.mp4",
+   "from": 0.0,
+   "crop": [
+    0,
+    0,
+    440,
+    175
+   ]
+  },
+  {
+   "type": "product",
+   "scene": "late",
+   "audio": "stts/late.mp3",
+   "source": "late_src.mp4",
+   "from": 0.0,
+   "crop": [
+    0,
+    0,
+    505,
+    245
+   ]
+  },
+  {
+   "type": "product",
+   "scene": "renew",
+   "audio": "stts/renew.mp3",
+   "source": "renew_src.mp4",
+   "from": 0.0,
+   "crop": [
+    0,
+    0,
+    430,
+    258
+   ]
+  },
+  {
+   "type": "product",
+   "scene": "verdict",
+   "audio": "stts/verdict.mp3",
+   "source": "verdict_src.mp4",
+   "from": 0.0,
+   "crop": [
+    0,
+    0,
+    492,
+    172
+   ]
+  },
+  {
+   "type": "avatar",
+   "video": "outro.mp4",
+   "text": "The full spec is free at personal software factory dot com."
+  }
+ ]
+}
