@@ -1,0 +1,60 @@
+{
+ "slug": "custom-front-door-cost",
+ "hook": "How much does a custom wood front door cost in Colorado? At Spindle Woodworks, it starts at thirty-five hundred dollars. Here's what adds to it.",
+ "scenes": [
+  {
+   "id": "answer",
+   "text": "As of December twenty twenty-six, Spindle Woodworks prices a thirty-six by eighty inch single front door in Douglas fir from thirty-five hundred dollars, finished on every face and edge.",
+   "cues": [
+    "thirty-six by eighty",
+    "Douglas fir",
+    "from thirty-five"
+   ]
+  },
+  {
+   "id": "woods",
+   "text": "Build choices add to it. White oak or sapele instead of fir: from nine hundred. Prehung in a new frame with sill and weatherstrip: from seven fifty. Glass lites: from four hundred.",
+   "cues": [
+    "White oak",
+    "Prehung",
+    "Glass"
+   ]
+  },
+  {
+   "id": "styles",
+   "text": "So do style choices. A Dutch door: from six hundred. An arched top: from eight hundred. Carved or fluted panels: from six hundred. Each sidelight: from twelve hundred. A transom: from seven hundred.",
+   "cues": [
+    "Dutch",
+    "arched",
+    "Carved",
+    "sidelight",
+    "transom"
+   ]
+  },
+  {
+   "id": "example",
+   "text": "For example, a white oak door, prehung, with glass, starts from fifty-five hundred fifty dollars. Double doors and larger sizes are priced from the drawing.",
+   "cues": [
+    "For example",
+    "Double doors"
+   ]
+  },
+  {
+   "id": "process",
+   "text": "To get your number, send photos and rough sizes. I reply with questions and a ballpark range. After a site measure, you get a scale drawing and a written price, before any deposit.",
+   "cues": [
+    "send photos",
+    "ballpark",
+    "site measure",
+    "scale drawing"
+   ]
+  },
+  {
+   "id": "cta",
+   "text": "The full price list is at spindle woodworks dot com, under doors, then pricing.",
+   "cues": [
+    "The full"
+   ]
+  }
+ ]
+}
