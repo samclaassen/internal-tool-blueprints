@@ -1,0 +1,56 @@
+{
+ "slug": "custom-cabinets-vs-home-depot",
+ "hook": "Custom cabinets or Home Depot cabinets for a kitchen in Longmont? Home Depot costs less per foot. Here's what the difference buys.",
+ "scenes": [
+  {
+   "id": "answer",
+   "text": "According to HomeGuide, installed Home Depot stock cabinets run one hundred to four hundred dollars per linear foot. Semi-custom runs one hundred fifty to seven hundred. Spindle Woodworks custom cabinets start at seven hundred fifty dollars a foot, installed in Boulder County.",
+   "cues": [
+    "installed Home Depot",
+    "Semi-custom",
+    "Spindle Woodworks"
+   ]
+  },
+  {
+   "id": "kitchen",
+   "text": "On a twenty-foot kitchen, that's about two to eight thousand dollars for stock, three to fourteen thousand for semi-custom, and from fifteen thousand with Spindle Woodworks.",
+   "cues": [
+    "two to eight",
+    "three to fourteen",
+    "from fifteen"
+   ]
+  },
+  {
+   "id": "buys",
+   "text": "So what does the difference buy? Every box is cut to your walls on a CNC router in Longmont, so there are no wide filler strips. Three-quarter-inch plywood boxes and Blum soft-close hardware are standard. And one shop measures, draws, builds and installs.",
+   "cues": [
+    "Every box",
+    "Three-quarter",
+    "one shop"
+   ]
+  },
+  {
+   "id": "lead",
+   "text": "Lead time: in-stock cabinets are ready in days, and Home Depot says special-order delivery can take nine weeks or more. Spindle Woodworks takes about eight to ten weeks from signed design to install.",
+   "cues": [
+    "in-stock",
+    "Spindle Woodworks takes"
+   ]
+  },
+  {
+   "id": "choose",
+   "text": "Pick Home Depot if you need cabinets this week, or your budget is under about four hundred dollars a foot. Pick custom if your walls are odd lengths, runs go to the ceiling, or built-ins have to match.",
+   "cues": [
+    "Pick Home Depot",
+    "Pick custom"
+   ]
+  },
+  {
+   "id": "cta",
+   "text": "The full comparison, with every source, is in the custom cabinets versus Home Depot guide at spindle woodworks dot com.",
+   "cues": [
+    "The full"
+   ]
+  }
+ ]
+}
