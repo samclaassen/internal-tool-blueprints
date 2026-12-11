@@ -1,0 +1,6 @@
+{"scenes": [
+ {"id": "s1", "text": "Delighted is gone, so can Claude replace it? It built this NPS survey tool from one written spec, and the spec is free.", "cues": ["Delighted is gone"]},
+ {"id": "s2", "text": "Every weekday it surveys up to a hundred customers. Here, a hundred and sixty-seven are due, so the next send goes to the first hundred. A second run that day would have surveyed the next customers in line.", "cues": ["Every weekday"]},
+ {"id": "s3", "text": "Now the send happens once a day, recorded as an event, and later runs add nothing. Run job now does exactly what the scheduled job does.", "cues": ["Now the send"]},
+ {"id": "s4", "text": "All seventeen checks passed, with forty spec gaps fixed. Real email delivery and a real scheduler were not tested.", "cues": ["All seventeen"]}
+]}

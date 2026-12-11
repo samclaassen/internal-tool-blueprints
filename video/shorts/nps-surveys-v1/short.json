@@ -1,0 +1,85 @@
+{
+ "out": "nps-surveys-short.mp4",
+ "kicker": "Build test \u00b7 Delighted alternative",
+ "title": "Delighted is gone. Can Claude replace it?",
+ "badge_image": "sam-photo.jpg",
+ "music": "music.mp3",
+ "music_volume": 0.08,
+ "words": "stts/words.json",
+ "highlight": [
+  "gone,",
+  "free.",
+  "twice",
+  "hundred",
+  "sixty-seven",
+  "second",
+  "once",
+  "nothing.",
+  "seventeen",
+  "forty"
+ ],
+ "segments": [
+  {
+   "type": "avatar",
+   "video": "hook.mp4",
+   "text": "My spec let the daily survey run twice and email more customers."
+  },
+  {
+   "type": "product",
+   "scene": "s1",
+   "audio": "stts/s1.mp3",
+   "source": "dash_src.mp4",
+   "from": 0.0,
+   "crop": [
+    0,
+    0,
+    402,
+    244
+   ]
+  },
+  {
+   "type": "product",
+   "scene": "s2",
+   "audio": "stts/s2.mp3",
+   "source": "send_src.mp4",
+   "from": 0.0,
+   "crop": [
+    0,
+    0,
+    440,
+    290
+   ]
+  },
+  {
+   "type": "product",
+   "scene": "s3",
+   "audio": "stts/s3.mp3",
+   "source": "fix_src.mp4",
+   "from": 0.0,
+   "crop": [
+    0,
+    0,
+    900,
+    380
+   ]
+  },
+  {
+   "type": "product",
+   "scene": "s4",
+   "audio": "stts/s4.mp3",
+   "source": "verdict_src.mp4",
+   "from": 0.0,
+   "crop": [
+    0,
+    0,
+    1120,
+    480
+   ]
+  },
+  {
+   "type": "avatar",
+   "video": "outro.mp4",
+   "text": "The full spec is free at personal software factory dot com."
+  }
+ ]
+}

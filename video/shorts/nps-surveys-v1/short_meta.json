@@ -1,0 +1,24 @@
+{
+ "file": "final.mp4",
+ "short": true,
+ "title": "Claude built a Delighted alternative, and my spec let the daily survey run twice #shorts",
+ "description": "Free spec: https://personalsoftwarefactory.com/blueprints/nps-surveys?utm_source=youtube&utm_medium=short&utm_campaign=nps-surveys\n\nClaude built an NPS survey tool, a Delighted alternative with email surveys and one-click scores, at most one survey per customer every 90 days, a follow-up for every detractor, tags, and NPS by month, plan and account owner, from one written spec: all 17 acceptance checks passed in a real browser, along with 91 automated tests. The test build exposed 40 gaps in the spec, including a daily send that a second run would have repeated for the next customers in line, and every one is fixed; production sign-in, real email delivery, a real scheduler and hosting were not tested.\n\nDelighted is no longer available: its pricing page now points to Qualtrics customer feedback software, sold through a demo (delighted.com/pricing, checked October 2026). Delighted alternatives: https://personalsoftwarefactory.com/alternatives/delighted\n\nMade with AI: Sam's on-camera intro and outro are an AI avatar of him, and the narration is his AI voice clone (HeyGen). The product footage is from the real test build.\n\nMusic: \"Chill Wave\" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/\n\n#shorts #claude #nps",
+ "tags": [
+  "Delighted alternative",
+  "Delighted",
+  "Delighted shut down",
+  "build a Delighted alternative",
+  "NPS survey tool",
+  "net promoter score",
+  "customer feedback software",
+  "Claude",
+  "AI app builder",
+  "spec-driven development",
+  "internal tools",
+  "build vs buy SaaS",
+  "personal software factory",
+  "shorts"
+ ],
+ "categoryId": "28",
+ "publishAt": "2026-12-11T21:00:00Z"
+}
