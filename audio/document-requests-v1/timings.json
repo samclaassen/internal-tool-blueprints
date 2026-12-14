@@ -1,0 +1,56 @@
+[
+ {
+  "id": "spec",
+  "file": "spec.mp3",
+  "seconds": 11.99,
+  "model": "heygen-voice-1-turbo"
+ },
+ {
+  "id": "rule",
+  "file": "rule.mp3",
+  "seconds": 17.476,
+  "model": "heygen-voice-1-turbo"
+ },
+ {
+  "id": "phases",
+  "file": "phases.mp3",
+  "seconds": 13.819,
+  "model": "heygen-voice-1-turbo"
+ },
+ {
+  "id": "screens",
+  "file": "screens.mp3",
+  "seconds": 17.11,
+  "model": "heygen-voice-1-turbo"
+ },
+ {
+  "id": "result",
+  "file": "result.mp3",
+  "seconds": 5.773,
+  "model": "heygen-voice-1-turbo"
+ },
+ {
+  "id": "gaps",
+  "file": "gaps.mp3",
+  "seconds": 19.304,
+  "model": "heygen-voice-1-turbo"
+ },
+ {
+  "id": "untested",
+  "file": "untested.mp3",
+  "seconds": 10.24,
+  "model": "heygen-voice-1-turbo"
+ },
+ {
+  "id": "cost",
+  "file": "cost.mp3",
+  "seconds": 18.834,
+  "model": "heygen-voice-1-turbo"
+ },
+ {
+  "id": "cta",
+  "file": "cta.mp3",
+  "seconds": 8.15,
+  "model": "heygen-voice-1-turbo"
+ }
+]
