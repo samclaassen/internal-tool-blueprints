@@ -1,0 +1,24 @@
+{
+ "file": "final.mp4",
+ "short": true,
+ "title": "A Content Snare-style document request portal, built by Claude from one spec #shorts",
+ "description": "Free spec: https://personalsoftwarefactory.com/blueprints/document-requests?utm_source=youtube&utm_medium=short&utm_campaign=document-requests\n\nClaude built a document request portal, a Content Snare alternative with request templates, a secure client link with an emailed 6-digit code, scheduled reminders and staff review of every item, from one written spec: all 14 acceptance checks passed in a real browser, along with 23 automated tests. The test build exposed 33 gaps in the spec, and every one is fixed; production sign-in, real email delivery, a real scheduler and virus scanning of uploads were not tested.\n\nContent Snare Pro, the plan for 10 users, is $146 a month billed yearly ($1,752 a year) for up to 100 active requests (contentsnare.com/pricing, checked December 2026). Content Snare pricing and alternatives: https://personalsoftwarefactory.com/alternatives/content-snare\n\nMade with AI: Sam's on-camera intro and outro are an AI avatar of him, and the narration is his AI voice clone (HeyGen). The product footage is from the real test build.\n\nMusic: \"Chill Wave\" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/\n\n#shorts #claude #clientportal",
+ "tags": [
+  "Content Snare alternative",
+  "Content Snare",
+  "Content Snare pricing",
+  "build a Content Snare alternative",
+  "document request portal",
+  "client document collection",
+  "client portal",
+  "Claude",
+  "AI app builder",
+  "spec-driven development",
+  "internal tools",
+  "build vs buy SaaS",
+  "personal software factory",
+  "shorts"
+ ],
+ "categoryId": "28",
+ "publishAt": "2026-12-14T21:00:00Z"
+}

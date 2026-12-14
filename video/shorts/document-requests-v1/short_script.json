@@ -1,0 +1,6 @@
+{"scenes": [
+ {"id": "s1", "text": "So can it replace Content Snare? Here are the firm's requests. Bluebird Bakery is five of seven done, and the spec is free.", "cues": ["So can it"]},
+ {"id": "s2", "text": "On the request page, Sam accepts each file, or asks for changes. Three of seven are accepted, and two reminders already went out.", "cues": ["On the request"]},
+ {"id": "s3", "text": "The client never needs an account. She enters a six-digit code from her email, sees what's still missing, and uploads it.", "cues": ["The client never"]},
+ {"id": "s4", "text": "All fourteen checks passed, with thirty-three spec gaps fixed. Real email delivery and a real scheduler were not tested.", "cues": ["All fourteen"]}
+]}
