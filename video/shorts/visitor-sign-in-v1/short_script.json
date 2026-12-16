@@ -1,0 +1,6 @@
+{"scenes": [
+ {"id": "s1", "text": "So can Claude replace Envoy? Here's the visitor app it built. Omar and Ana are on site right now, and the spec is free.", "cues": ["So can Claude"]},
+ {"id": "s2", "text": "But if a visitor asked us to delete their details while still in the building, they could vanish from the evacuation head count.", "cues": ["But if a visitor"]},
+ {"id": "s3", "text": "Now their details are wiped, but they stay on site as Visitor, with their host and sign-in time, so nobody gets missed.", "cues": ["Now their details"]},
+ {"id": "s4", "text": "All seventeen checks passed, with twenty-seven spec gaps fixed. Real email delivery and a label printer were not tested.", "cues": ["All seventeen"]}
+]}
