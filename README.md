@@ -1,9 +1,9 @@
 # Internal tool blueprints for AI app builders
 
-Free, build-tested specs for the internal tools a small team can build with an AI app builder (Claude, ChatGPT, Cursor, Claude Code, Lovable, Replit or Type) instead of paying per seat for SaaS: a CRM instead of HubSpot, an approval workflow instead of Kissflow, a help desk instead of Zendesk, and more.
+Free specs for the internal tools a small team can build with an AI app builder (Claude, ChatGPT, Cursor, Claude Code, Lovable, Replit or Type) instead of paying per seat for SaaS: a CRM instead of HubSpot, an approval workflow instead of Kissflow, a help desk instead of Zendesk, and more.
 
-- **37 blueprints**, each one Markdown file you can paste into an AI builder.
-- **37 build-tested**: an AI builder followed the phase prompts and every acceptance check was run in a real browser. 844 acceptance checks passed in the final runs, the builds include 3,376 automated tests, and the builds exposed **1383 gaps in the specs**, all fixed here.
+- **38 blueprints**, each one Markdown file you can paste into an AI builder.
+- **37 of them build-tested**: an AI builder followed the phase prompts and every acceptance check was run in a real browser. 844 acceptance checks passed in the final runs, the builds include 3,376 automated tests, and the builds exposed **1383 gaps in the specs**, all fixed here.
 - Every price and feature claim about the paid product was checked on the vendor's own pages, with the month checked.
 
 Mirrored from **[Personal Software Factory](https://personalsoftwarefactory.com)** (personalsoftwarefactory.com), where each blueprint also has a labelled drawing and build-or-buy notes, many have a live demo, and tested ones show their build-test results and what was not tested.
@@ -50,6 +50,7 @@ The same AI builder (Claude, working in Type) wrote each test build and its test
 | **Content Calendar**: Our content plan lives in four different docs and nobody trusts any of them. | CoSchedule | Marketing | 2–15 people | Build-tested 2026-10-15, 27/27 acceptance checks passed | [content-calendar.md](blueprints/content-calendar.md) | [page](https://personalsoftwarefactory.com/blueprints/content-calendar) |
 | **Testimonial Wall**: Our best customer quotes are buried in emails and call notes. | Senja | Marketing | 1–10 people | Build-tested 2026-10-17, 32/32 acceptance checks passed | [testimonial-wall.md](blueprints/testimonial-wall.md) | [page](https://personalsoftwarefactory.com/blueprints/testimonial-wall) |
 | **Link Shortener**: Our UTM tags are a mess and nobody knows which links still work. | Bitly | Marketing | 2–50 people | Build-tested 2026-11-04, 19/19 acceptance checks passed | [link-shortener.md](blueprints/link-shortener.md) | [page](https://personalsoftwarefactory.com/blueprints/link-shortener) |
+| **Creative Proofing**: Client feedback comes back as a reply-all with three PDFs attached, and nobody knows which version was approved. | Filestage | Marketing | 2–50 people | Full spec; build test pending | [creative-proofing.md](blueprints/creative-proofing.md) | [page](https://personalsoftwarefactory.com/blueprints/creative-proofing) |
 | **Client Onboarding Tracker**: Client onboarding lives in one person's head, and things fall through the cracks. | Rocketlane | Ops | 2–25 people | Build-tested 2026-10-29, 28/28 acceptance checks passed | [client-onboarding-tracker.md](blueprints/client-onboarding-tracker.md) | [page](https://personalsoftwarefactory.com/blueprints/client-onboarding-tracker) |
 | **Approval Workflow**: Purchase requests get lost in Slack, and nobody knows who approved what. | Kissflow | Ops | 5–100 people | Build-tested 2026-10-12, 20/20 acceptance checks passed | [approval-workflow.md](blueprints/approval-workflow.md) | [page](https://personalsoftwarefactory.com/blueprints/approval-workflow) |
 | **Project Status Board**: Every Monday I rebuild the same status report from scratch. | Monday.com | Ops | 5–50 people | Build-tested 2026-10-16, 28/28 acceptance checks passed | [project-status-board.md](blueprints/project-status-board.md) | [page](https://personalsoftwarefactory.com/blueprints/project-status-board) |
@@ -119,6 +120,7 @@ SQL for each blueprint's data model: tables, keys, constraints and indexes, writ
 | OKR software database schema | 10 | [schemas/okr-tracker](schemas/okr-tracker) | [okr-tracker](https://personalsoftwarefactory.com/schemas/okr-tracker) |
 | Performance review system database schema | 11 | [schemas/performance-reviews](schemas/performance-reviews) | [performance-reviews](https://personalsoftwarefactory.com/schemas/performance-reviews) |
 | Project status tracking database schema | 6 | [schemas/project-status-board](schemas/project-status-board) | [project-status-board](https://personalsoftwarefactory.com/schemas/project-status-board) |
+| Proofing and approval software database schema | 10 | [schemas/creative-proofing](schemas/creative-proofing) | [creative-proofing](https://personalsoftwarefactory.com/schemas/creative-proofing) |
 | Resource planning system database schema | 9 | [schemas/capacity-planner](schemas/capacity-planner) | [capacity-planner](https://personalsoftwarefactory.com/schemas/capacity-planner) |
 | SaaS management system database schema | 6 | [schemas/saas-spend-tracker](schemas/saas-spend-tracker) | [saas-spend-tracker](https://personalsoftwarefactory.com/schemas/saas-spend-tracker) |
 | Sales commission database schema | 7 | [schemas/commission-calculator](schemas/commission-calculator) | [commission-calculator](https://personalsoftwarefactory.com/schemas/commission-calculator) |

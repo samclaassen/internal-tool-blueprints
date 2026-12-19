@@ -9,7 +9,7 @@ metadata:
 
 # Internal tool blueprints
 
-37 free blueprints for the internal tools a small team can build with an AI coding agent instead of renting them per seat. Each is a single Markdown spec with a data model, business rules, seed data, a four-phase build plan and acceptance checks. Most are build-tested: an AI builder followed the prompts and every check was run in a real browser.
+38 free blueprints for the internal tools a small team can build with an AI coding agent instead of renting them per seat. Each is a single Markdown spec with a data model, business rules, seed data, a four-phase build plan and acceptance checks. Most are build-tested: an AI builder followed the prompts and every check was run in a real browser.
 
 ## How to use
 
@@ -29,6 +29,7 @@ metadata:
 | `saas-spend-tracker` | SaaS Spend Tracker | Zylo | 10–200 people | Build-tested |
 | `timesheets` | Timesheets | Harvest | 5–100 people | Build-tested |
 | `content-calendar` | Content Calendar | CoSchedule | 2–15 people | Build-tested |
+| `creative-proofing` | Creative Proofing | Filestage | 2–50 people | Spec |
 | `link-shortener` | Link Shortener | Bitly | 2–50 people | Build-tested |
 | `testimonial-wall` | Testimonial Wall | Senja | 1–10 people | Build-tested |
 | `approval-workflow` | Approval Workflow | Kissflow | 5–100 people | Build-tested |
