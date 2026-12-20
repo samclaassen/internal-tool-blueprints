@@ -130,7 +130,7 @@ CREATE TABLE comments (
 CREATE TABLE events (
   id TEXT PRIMARY KEY,
   at TIMESTAMP NOT NULL,
-  actor TEXT NOT NULL, -- a person id, an asset reviewer id, or the job
+  actor TEXT NOT NULL, -- a person id, "reviewer:<asset reviewer id>" for an outside reviewer, or "system" for the job
   type TEXT NOT NULL, -- e.g. version_uploaded, approved, changes_requested, reviewer_removed
   data TEXT -- details as JSON text
 );
