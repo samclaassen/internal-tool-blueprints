@@ -1,11 +1,11 @@
 ---
 name: creative-proofing
-description: "Build a self-hosted Creative Proofing, a lightweight Filestage alternative for marketing teams of 2 to 50 people, from a complete blueprint (build test pending) with data model, business rules, seed data, phased build prompts and acceptance checks. Use when someone wants to build their own Creative Proofing, replace Filestage with an internal tool, or says: 'Client feedback comes back as a reply-all with three PDFs attached, and nobody knows which version was approved.'"
+description: "Build a self-hosted Creative Proofing, a lightweight Filestage alternative for marketing teams of 2 to 50 people, from a build-tested blueprint (23/23 acceptance checks passed) with data model, business rules, seed data, phased build prompts and acceptance checks. Use when someone wants to build their own Creative Proofing, replace Filestage with an internal tool, or says: 'Client feedback comes back as a reply-all with three PDFs attached, and nobody knows which version was approved.'"
 license: MIT
 metadata:
   author: Personal Software Factory
   source: https://personalsoftwarefactory.com/blueprints/creative-proofing
-  status: "Full spec; build test pending"
+  status: "Build-tested 2026-12-20, 23/23 acceptance checks passed"
 ---
 
 # Creative Proofing
@@ -14,7 +14,7 @@ metadata:
 
 A complete, build-ready blueprint for an internal creative proofing that a marketing team of 2 to 50 people can run instead of paying per seat for Filestage, feedback by email on attached PDFs. The full spec is in [references/spec.md](references/spec.md): the problem, what the paid product actually does (checked on the vendor's own pages), what v1 keeps and leaves out, roles, data model, business rules, screens, edge cases, seed data, a four-phase build plan with acceptance checks, and build notes.
 
-This is a full spec that has not yet been build-tested end to end. Expect a few ambiguities; record each one as a spec gap (step 5).
+This spec was build-tested: an AI builder followed the phase prompts and every acceptance check was run in a real browser (Build-tested 2026-12-20, 23/23 acceptance checks passed). Gaps the test exposed are already fixed in the spec. Read section 17 (Build notes) for what was not tested (typically production sign-in, real email delivery and hosting).
 
 ## When to use
 
@@ -34,7 +34,7 @@ Do not use it for a large enterprise rollout that needs the features listed unde
    - Phase 4: Reminders, archiving and export
 4. **Run that phase's acceptance checks before moving on.** Reset to the seed data in section 14 before each phase's checks. Run the checks in a browser (or with browser automation such as Playwright) and write automated tests for the business rules and worked examples. Fix every failure before starting the next phase.
 5. **Record spec gaps.** Whenever you have to interpret or guess something the spec does not say, write it down in a `SPEC-GAPS.md` file in the project and tell the user at the end of each phase. Do not silently invent behaviour.
-6. **Report honestly.** When done, list which checks passed and what was not tested. Do not claim production readiness: production sign-in, real email delivery, scheduled jobs and hosting need their own testing (see the Build notes section of the spec).
+6. **Report honestly.** When done, list which checks passed and what was not tested. Do not claim production readiness: production sign-in, real email delivery, scheduled jobs and hosting need their own testing (see section 17 of the spec).
 
 ## Links
 

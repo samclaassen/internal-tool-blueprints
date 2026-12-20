@@ -29,7 +29,7 @@ metadata:
 | `saas-spend-tracker` | SaaS Spend Tracker | Zylo | 10–200 people | Build-tested |
 | `timesheets` | Timesheets | Harvest | 5–100 people | Build-tested |
 | `content-calendar` | Content Calendar | CoSchedule | 2–15 people | Build-tested |
-| `creative-proofing` | Creative Proofing | Filestage | 2–50 people | Spec |
+| `creative-proofing` | Creative Proofing | Filestage | 2–50 people | Build-tested |
 | `link-shortener` | Link Shortener | Bitly | 2–50 people | Build-tested |
 | `testimonial-wall` | Testimonial Wall | Senja | 1–10 people | Build-tested |
 | `approval-workflow` | Approval Workflow | Kissflow | 5–100 people | Build-tested |
