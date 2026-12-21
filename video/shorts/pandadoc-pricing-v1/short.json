@@ -1,0 +1,91 @@
+{
+ "out": "pandadoc-short.mp4",
+ "kicker": "Pricing explained \u00b7 PandaDoc alternative",
+ "title": "What does PandaDoc really cost?",
+ "badge_image": "sam-photo.jpg",
+ "music": "music.mp3",
+ "music_volume": 0.08,
+ "words": "stts/words.json",
+ "highlight": [
+  "PandaDoc",
+  "twenty-nine",
+  "manager",
+  "client",
+  "templates.",
+  "five.",
+  "Business.",
+  "five",
+  "eighty",
+  "Build",
+  "known"
+ ],
+ "segments": [
+  {
+   "type": "avatar",
+   "video": "hook1.mp4",
+   "text": "Here's what PandaDoc really costs a small team, and when you don't need it."
+  },
+  {
+   "type": "product",
+   "scene": "s1",
+   "audio": "stts/s1.mp3",
+   "source": "editor_src.mp4",
+   "from": 0.0,
+   "crop": [
+    450,
+    130,
+    1150,
+    800
+   ]
+  },
+  {
+   "type": "product",
+   "scene": "s2",
+   "audio": "stts/s2.mp3",
+   "source": "render.mp4",
+   "from": 79.7,
+   "crop": [
+    450,
+    130,
+    1150,
+    800
+   ]
+  },
+  {
+   "type": "avatar",
+   "video": "hook2.mp4",
+   "text": "Ten seats on the Business plan come to five thousand eight hundred and eighty dollars a year."
+  },
+  {
+   "type": "product",
+   "scene": "s3",
+   "audio": "stts/s3.mp3",
+   "source": "render.mp4",
+   "from": 40.5,
+   "crop": [
+    40,
+    150,
+    1700,
+    600
+   ]
+  },
+  {
+   "type": "product",
+   "scene": "s4",
+   "audio": "stts/s4.mp3",
+   "source": "render.mp4",
+   "from": 71.37,
+   "crop": [
+    990,
+    250,
+    880,
+    560
+   ]
+  },
+  {
+   "type": "avatar",
+   "video": "outro.mp4",
+   "text": "The full spec is free at personal software factory dot com."
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+ "file": "final.mp4",
+ "short": true,
+ "title": "PandaDoc costs 10 people $3,000 a year. Claude built this instead #shorts",
+ "description": "Free spec: https://personalsoftwarefactory.com/blueprints/quote-builder?utm_source=youtube&utm_medium=short&utm_campaign=quote-builder\n\nClaude built a quote builder, a PandaDoc alternative with line items, discounts, tax, live totals, manager approval for big discounts and a client link to accept or decline, from one written spec: all 29 acceptance checks passed in a real browser, along with 47 automated tests. The test build exposed 8 gaps in the spec, and every one is now fixed.\n\nPandaDoc Starter is $25 per seat per month billed yearly, so 10 people pay $3,000 a year, with up to 5 templates; unlimited templates start on Business at $49 per seat per month billed yearly ($5,880 a year for 10) (pandadoc.com/pricing, checked December 2026). PandaDoc pricing and alternatives: https://personalsoftwarefactory.com/alternatives/pandadoc\n\nMade with AI: Sam's on-camera intro and outro are an AI avatar of him, and the narration is his AI voice clone (HeyGen). The product footage is from the real test build.\n\nMusic: \"Chill Wave\" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/\n\n#shorts #pandadoc #saaspricing",
+ "tags": [
+  "PandaDoc",
+  "PandaDoc pricing",
+  "PandaDoc alternative",
+  "build a PandaDoc alternative",
+  "quote builder",
+  "proposal software",
+  "Claude",
+  "AI app builder",
+  "spec-driven development",
+  "internal tools",
+  "build vs buy SaaS",
+  "SaaS pricing",
+  "personal software factory",
+  "shorts"
+ ],
+ "categoryId": "28",
+ "publishAt": "2026-12-21T21:00:00Z"
+}
