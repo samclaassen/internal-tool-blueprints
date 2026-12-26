@@ -2,7 +2,7 @@
 
 Free specs for the internal tools a small team can build with an AI app builder (Claude, ChatGPT, Cursor, Claude Code, Lovable, Replit or Type) instead of paying per seat for SaaS: a CRM instead of HubSpot, an approval workflow instead of Kissflow, a help desk instead of Zendesk, and more.
 
-- **38 blueprints**, each one Markdown file you can paste into an AI builder.
+- **39 blueprints**, each one Markdown file you can paste into an AI builder.
 - **38 of them build-tested**: an AI builder followed the phase prompts and every acceptance check was run in a real browser. 867 acceptance checks passed in the final runs, the builds include 3,491 automated tests, and the builds exposed **1438 gaps in the specs**, all fixed here.
 - Every price and feature claim about the paid product was checked on the vendor's own pages, with the month checked.
 
@@ -47,6 +47,7 @@ The same AI builder (Claude, working in Type) wrote each test build and its test
 | **Simple CRM**: We pay for a giant CRM and use about ten percent of it. | HubSpot | Sales | 1–15 people | Build-tested 2026-10-15, 27/27 acceptance checks passed | [simple-crm.md](blueprints/simple-crm.md) | [page](https://personalsoftwarefactory.com/blueprints/simple-crm) |
 | **Commission Calculator**: Every month-end we spend two days arguing over the commission spreadsheet. | QuotaPath | Sales | 3–30 reps | Build-tested 2026-10-15, 24/24 acceptance checks passed | [commission-calculator.md](blueprints/commission-calculator.md) | [page](https://personalsoftwarefactory.com/blueprints/commission-calculator) |
 | **Quote Builder**: Writing a custom quote takes an hour, every single time. | PandaDoc | Sales | 1–20 people | Build-tested 2026-10-15, 29/29 acceptance checks passed | [quote-builder.md](blueprints/quote-builder.md) | [page](https://personalsoftwarefactory.com/blueprints/quote-builder) |
+| **Document Sharing**: We sent the proposal a week ago and have no idea if anyone opened it. | DocSend | Sales | 1–50 people | Full spec; build test pending | [document-sharing.md](blueprints/document-sharing.md) | [page](https://personalsoftwarefactory.com/blueprints/document-sharing) |
 | **Content Calendar**: Our content plan lives in four different docs and nobody trusts any of them. | CoSchedule | Marketing | 2–15 people | Build-tested 2026-10-15, 27/27 acceptance checks passed | [content-calendar.md](blueprints/content-calendar.md) | [page](https://personalsoftwarefactory.com/blueprints/content-calendar) |
 | **Testimonial Wall**: Our best customer quotes are buried in emails and call notes. | Senja | Marketing | 1–10 people | Build-tested 2026-10-17, 32/32 acceptance checks passed | [testimonial-wall.md](blueprints/testimonial-wall.md) | [page](https://personalsoftwarefactory.com/blueprints/testimonial-wall) |
 | **Link Shortener**: Our UTM tags are a mess and nobody knows which links still work. | Bitly | Marketing | 2–50 people | Build-tested 2026-11-04, 19/19 acceptance checks passed | [link-shortener.md](blueprints/link-shortener.md) | [page](https://personalsoftwarefactory.com/blueprints/link-shortener) |
@@ -103,6 +104,7 @@ SQL for each blueprint's data model: tables, keys, constraints and indexes, writ
 | CRM database schema | 6 | [schemas/simple-crm](schemas/simple-crm) | [simple-crm](https://personalsoftwarefactory.com/schemas/simple-crm) |
 | Customer feedback management system database schema | 11 | [schemas/feedback-inbox](schemas/feedback-inbox) | [feedback-inbox](https://personalsoftwarefactory.com/schemas/feedback-inbox) |
 | Customer testimonial management system database schema | 7 | [schemas/testimonial-wall](schemas/testimonial-wall) | [testimonial-wall](https://personalsoftwarefactory.com/schemas/testimonial-wall) |
+| Document tracking system database schema | 9 | [schemas/document-sharing](schemas/document-sharing) | [document-sharing](https://personalsoftwarefactory.com/schemas/document-sharing) |
 | Editorial calendar database schema | 7 | [schemas/content-calendar](schemas/content-calendar) | [content-calendar](https://personalsoftwarefactory.com/schemas/content-calendar) |
 | Employee onboarding system database schema | 10 | [schemas/employee-onboarding](schemas/employee-onboarding) | [employee-onboarding](https://personalsoftwarefactory.com/schemas/employee-onboarding) |
 | Employee shift scheduling system database schema | 13 | [schemas/shift-scheduling](schemas/shift-scheduling) | [shift-scheduling](https://personalsoftwarefactory.com/schemas/shift-scheduling) |
