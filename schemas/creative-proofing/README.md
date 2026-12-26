@@ -7,6 +7,7 @@ Ten tables. decisions carries the design: one row per version and reviewer, pend
 - 10 tables, 4 indexes
 - Verified on SQLite 3.53.4 and PostgreSQL 19.0 (PGlite 0.6.1) on 2026-12-19
 - 42 seed rows from the blueprint
+- The blueprint's test build passed 23 of 23 acceptance checks
 
 Files: [schema.sql](schema.sql) (10 tables) and [seed.sql](seed.sql) (the blueprint's seed data). The page with the full column reference, the design decisions and example queries: https://personalsoftwarefactory.com/schemas/creative-proofing
 

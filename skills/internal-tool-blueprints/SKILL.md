@@ -9,7 +9,7 @@ metadata:
 
 # Internal tool blueprints
 
-38 free blueprints for the internal tools a small team can build with an AI coding agent instead of renting them per seat. Each is a single Markdown spec with a data model, business rules, seed data, a four-phase build plan and acceptance checks. Most are build-tested: an AI builder followed the prompts and every check was run in a real browser.
+39 free blueprints for the internal tools a small team can build with an AI coding agent instead of renting them per seat. Each is a single Markdown spec with a data model, business rules, seed data, a four-phase build plan and acceptance checks. Most are build-tested: an AI builder followed the prompts and every check was run in a real browser.
 
 ## How to use
 
@@ -52,6 +52,7 @@ metadata:
 | `shift-scheduling` | Shift Scheduling | When I Work | 10–100 staff | Build-tested |
 | `pto-tracker` | Time-Off Tracker | Timetastic | 5–100 people | Build-tested |
 | `commission-calculator` | Commission Calculator | QuotaPath | 3–30 reps | Build-tested |
+| `document-sharing` | Document Sharing | DocSend | 1–50 people | Spec |
 | `quote-builder` | Quote Builder | PandaDoc | 1–20 people | Build-tested |
 | `simple-crm` | Simple CRM | HubSpot | 1–15 people | Build-tested |
 | `bug-tracker` | Bug Tracker | Jira | 5–30 people | Build-tested |
