@@ -1,0 +1,31 @@
+{
+ "snippet": {
+  "title": "A CoSchedule-style content calendar, built by Claude from one spec #shorts",
+  "description": "Free spec: https://personalsoftwarefactory.com/blueprints/content-calendar?utm_source=youtube&utm_medium=short&utm_campaign=content-calendar\n\nClaude built a content calendar, a CoSchedule alternative, from one written spec, and all 27 acceptance checks passed along with 63 automated tests. The test build also exposed 8 gaps in the spec, including what happens when someone with an unknown email signs in, and every one is now fixed.\n\nCoSchedule pricing (coschedule.com/pricing, checked December 2026): Free for 15 scheduled posts on 1 profile; Starter $29 a month (1 user) and Professional $49 a month (2 users, up to 3), billed yearly; Suite custom from $69 a month.\nCoSchedule pricing and alternatives: https://personalsoftwarefactory.com/alternatives/coschedule\n\nMade with AI: Sam's on-camera hook and outro are an AI avatar of him, and the narration is his AI voice clone (HeyGen). The product footage is from the real test build.\n\nMusic: \"Chill Wave\" by Kevin MacLeod (incompetech.com). Licensed under Creative Commons: By Attribution 4.0 License, http://creativecommons.org/licenses/by/4.0/\n\n#shorts #claude #coschedule",
+  "tags": [
+   "CoSchedule",
+   "CoSchedule alternative",
+   "CoSchedule pricing",
+   "build a CoSchedule alternative",
+   "content calendar",
+   "marketing tools",
+   "Claude",
+   "AI app builder",
+   "spec-driven development",
+   "internal tools",
+   "build vs buy SaaS",
+   "personal software factory",
+   "shorts"
+  ],
+  "categoryId": "28",
+  "defaultLanguage": "en",
+  "defaultAudioLanguage": "en"
+ },
+ "status": {
+  "privacyStatus": "private",
+  "publishAt": "2026-12-28T21:00:00Z",
+  "selfDeclaredMadeForKids": false,
+  "embeddable": true,
+  "containsSyntheticMedia": true
+ }
+}
